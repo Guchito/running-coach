@@ -164,7 +164,10 @@ export function weeklyEffort(
   }
   const total = (key: string) => (byWeek.get(key) ?? []).reduce((a, s) => a + s.effort, 0);
   const thisWeek = monday(now);
-  const end = Math.max(thisWeek.getTime(), monday(at).getTime());
+  // Window ends this week, unless the run is older than the window: then it
+  // ends at the run's week, so `selected` is never -1.
+  const runWeek = monday(at).getTime();
+  const end = runWeek < monday(thisWeek.getTime() - (weeks - 1) * 7 * DAY).getTime() ? runWeek : Math.max(thisWeek.getTime(), runWeek);
   // Noon-anchored Mondays, so ±7 days never crosses a date line on DST.
   const mondayBack = (w: number) => monday(end - w * 7 * DAY);
 
