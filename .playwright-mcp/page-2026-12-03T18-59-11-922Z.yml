@@ -1,0 +1,434 @@
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=e3]:
+    - complementary [ref=e31]:
+      - link "Gunna Gunna AI Running Coach" [ref=e32] [cursor=pointer]:
+        - /url: /
+        - img "Gunna" [ref=e33]
+        - generic [ref=e34]:
+          - generic [ref=e35]: Gunna
+          - generic [ref=e36]: AI Running Coach
+      - link "Dashboard" [ref=e37] [cursor=pointer]:
+        - /url: /
+      - link "Upload session" [ref=e40] [cursor=pointer]:
+        - /url: /upload
+      - link "History" [ref=e43] [cursor=pointer]:
+        - /url: /runs
+      - link "Coach" [ref=e46] [cursor=pointer]:
+        - /url: /coach
+      - link "Plan" [ref=e49] [cursor=pointer]:
+        - /url: /plan
+      - link "Goals" [ref=e52] [cursor=pointer]:
+        - /url: /goals
+      - link "Races" [ref=e55] [cursor=pointer]:
+        - /url: /races
+      - link "Profile" [ref=e58] [cursor=pointer]:
+        - /url: /profile
+      - generic [ref=e61]:
+        - generic [ref=e62]: Demo account · read-only
+        - button "Sign out" [ref=e63]
+    - main [ref=e4]:
+      - generic [ref=e66]:
+        - generic [ref=e68]:
+          - heading "Dashboard" [level=1] [ref=e69]
+          - paragraph [ref=e70]: Your training at a glance.
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - generic [ref=e73]:
+              - generic [ref=e74]: Total runs
+              - generic [ref=e75]: "72"
+              - generic [ref=e76]: 694.8 km all-time
+            - generic [ref=e77]:
+              - generic [ref=e78]: This week
+              - generic [ref=e79]: 22.1 km
+              - generic [ref=e80]: 4 runs
+            - generic [ref=e81]:
+              - generic [ref=e82]: Recent avg pace
+              - generic [ref=e83]: 1:09/km
+              - generic [ref=e84]: last 5 runs
+            - generic [ref=e85]:
+              - generic [ref=e86]: Best pace
+              - generic [ref=e87]: 0:00/km
+              - generic [ref=e88]: longest 21.10 km
+          - generic [ref=e89]:
+            - generic [ref=e92]:
+              - generic [ref=e93]:
+                - heading "Weekly effort" [level=2] [ref=e94]
+                - generic [ref=e95]: 30 Nov – 6 Dec 2026
+              - generic [ref=e97]:
+                - generic "Relative Effort by day" [ref=e98]:
+                  - generic [ref=e99]:
+                    - generic "5" [ref=e100]
+                    - generic "0" [ref=e101]
+                    - generic "61" [ref=e102]
+                    - generic "71" [ref=e103]
+                    - generic "0" [ref=e104]
+                    - generic "0" [ref=e105]
+                    - generic "0" [ref=e106]
+                  - generic [ref=e107]:
+                    - generic [ref=e108]: M
+                    - generic [ref=e109]: T
+                    - generic [ref=e110]: W
+                    - generic [ref=e111]: T
+                    - generic [ref=e112]: F
+                    - generic [ref=e113]: S
+                    - generic [ref=e114]: S
+                - generic [ref=e115]:
+                  - generic [ref=e116]: "137"
+                  - generic [ref=e117]: Week in progress
+                  - paragraph [ref=e118]: Still building toward your recommended range. Range 171–355.
+              - img [ref=e122] [cursor=pointer]:
+                - generic [ref=e162]:
+                  - generic [ref=e163]:
+                    - generic [ref=e164]: 14 Sept
+                    - generic [ref=e166]: 28 Sept
+                    - generic [ref=e168]: 12 Oct
+                    - generic [ref=e170]: 19 Oct
+                    - generic [ref=e172]: 26 Oct
+                    - generic [ref=e174]: 2 Nov
+                    - generic [ref=e176]: 9 Nov
+                    - generic [ref=e178]: 16 Nov
+                    - generic [ref=e180]: 30 Nov
+                  - generic [ref=e182]:
+                    - generic [ref=e183]: "0"
+                    - generic [ref=e185]: "150"
+                    - generic [ref=e187]: "300"
+                    - generic [ref=e189]: "450"
+                    - generic [ref=e191]: "600"
+              - generic [ref=e193]:
+                - link "Mon 30/11 Strength Training 51:29 5" [ref=e194] [cursor=pointer]:
+                  - /url: /gym/133
+                  - generic [ref=e197]: Mon 30/11
+                  - generic [ref=e198]: Strength Training
+                  - generic [ref=e199]: 51:29
+                  - generic [ref=e200]: "5"
+                - link "Wed 02/12 Afternoon Easy 7K 39:44 61" [ref=e201] [cursor=pointer]:
+                  - /url: /runs/211
+                  - generic [ref=e204]: Wed 02/12
+                  - generic [ref=e205]: Afternoon Easy 7K
+                  - generic [ref=e206]: 39:44
+                  - generic [ref=e207]: "61"
+                - link "Thu 03/12 Easy Z2 8K 47:08 71" [ref=e208] [cursor=pointer]:
+                  - /url: /runs/212
+                  - generic [ref=e211]: Thu 03/12
+                  - generic [ref=e212]: Easy Z2 8K
+                  - generic [ref=e213]: 47:08
+                  - generic [ref=e214]: "71"
+            - generic [ref=e216]:
+              - heading "Fitness & freshness" [level=2] [ref=e217]
+              - generic [ref=e219]:
+                - generic [ref=e220]:
+                  - generic [ref=e221]: "37"
+                  - generic [ref=e222]:
+                    - generic [ref=e223]: Fitness
+                    - generic "Change over the last 7 days" [ref=e226]: "+2"
+                - generic [ref=e227]:
+                  - generic [ref=e228]: "43"
+                  - generic [ref=e229]:
+                    - generic [ref=e230]: Fatigue
+                    - switch "Show fatigue line" [ref=e233]
+                - generic [ref=e235]:
+                  - generic [ref=e236]: "-6"
+                  - generic [ref=e237]:
+                    - generic [ref=e238]: Form
+                    - switch "Show form line" [ref=e241]
+                - combobox "Date range" [ref=e243]:
+                  - option "Last 3 months"
+                  - option "Last 6 months" [selected]
+                  - option "Last year"
+            - generic [ref=e247]:
+              - generic [ref=e248]:
+                - heading "Recent form" [level=2] [ref=e249]
+                - generic [ref=e250]: avg per run · last 5 vs last 20 runs
+              - generic [ref=e251]:
+                - generic [ref=e252]:
+                  - generic [ref=e253]: Pace
+                  - generic [ref=e254]:
+                    - generic [ref=e255]: 5:52/km
+                    - generic [ref=e256]: vs 6:02/km
+                  - generic [ref=e257]: ↑ 10s/km faster than usual
+                - generic [ref=e258]:
+                  - generic [ref=e259]: Distance
+                  - generic [ref=e260]:
+                    - generic [ref=e261]: 8.8 km
+                    - generic [ref=e262]: vs 8.1 km
+                  - generic [ref=e263]: ↑ 0.7 km longer than usual
+            - generic [ref=e266]:
+              - heading "Pace trend" [level=2] [ref=e267]
+              - generic [ref=e268]: avg pace per run · higher is faster
+            - generic [ref=e272]:
+              - heading "Distance trend" [level=2] [ref=e273]
+              - generic [ref=e274]: distance per run
+            - generic [ref=e277]:
+              - generic [ref=e278]:
+                - heading "Where you run" [level=2] [ref=e279]
+                - generic [ref=e280]: 76 runs · darker = more often
+              - generic [ref=e281]:
+                - region "Map" [ref=e282]
+                - generic:
+                  - generic [ref=e283]:
+                    - button "Zoom in" [ref=e284] [cursor=pointer]
+                    - button "Zoom out" [ref=e286] [cursor=pointer]
+                  - group [ref=e288]:
+                    - generic "Toggle attribution" [ref=e289] [cursor=pointer]
+                    - generic [ref=e290]:
+                      - link "OpenFreeMap" [ref=e291] [cursor=pointer]:
+                        - /url: https://openfreemap.org
+                      - link "© OpenMapTiles" [ref=e292] [cursor=pointer]:
+                        - /url: https://www.openmaptiles.org/
+                      - text: Data from
+                      - link "OpenStreetMap" [ref=e293] [cursor=pointer]:
+                        - /url: https://www.openstreetmap.org/copyright
+          - generic [ref=e294]:
+            - generic [ref=e296]:
+              - generic [ref=e298]:
+                - generic [ref=e299]:
+                  - generic [ref=e300]:
+                    - generic [ref=e301]: Copenhagen Marathon
+                    - generic [ref=e302]: Marathon · 3:55:00 · 9 May 2027
+                  - generic [ref=e303]:
+                    - generic [ref=e304]: "157"
+                    - generic [ref=e305]: days to go
+                - generic [ref=e306]:
+                  - generic [ref=e307]:
+                    - generic [ref=e308]: If you raced today
+                    - strong [ref=e309]: 4:04:55
+                  - generic [ref=e310]:
+                    - generic [ref=e311]: Projected · race day
+                    - strong [ref=e312]: 3:55:00
+                  - generic [ref=e313]: On track for 3:55:00 · right on target
+              - link "Manage your goals" [ref=e314] [cursor=pointer]:
+                - /url: /goals
+            - generic [ref=e316]:
+              - generic [ref=e317]:
+                - heading "This week" [level=2] [ref=e318]
+                - link "Full plan →" [ref=e319] [cursor=pointer]:
+                  - /url: /plan
+              - paragraph [ref=e320]: "Back to a normal Marathon Base week: full strength split restored (ribs cleared), runs arranged around lifting so hard/long efforts land on fresh legs. Legs return Friday at a conservative weight after the layoff."
+              - generic [ref=e321]:
+                - generic [ref=e322]:
+                  - strong [ref=e323]: Mon
+                  - text: Push
+                - generic [ref=e324]:
+                  - strong [ref=e325]: Tue
+                  - text: Easy 7km
+                - generic [ref=e326]:
+                  - strong [ref=e327]: Wed
+                  - text: Pull
+                - generic [ref=e328]:
+                  - strong [ref=e329]: Thu
+                  - text: Easy 8km
+                - generic [ref=e330]:
+                  - strong [ref=e331]: Fri
+                  - text: Leg day (return — go conservative)
+                - generic [ref=e332]:
+                  - strong [ref=e333]: Sat
+                  - text: Rest
+                - generic [ref=e334]:
+                  - strong [ref=e335]: Sun
+                  - text: Easy long 16km
+            - generic [ref=e337]:
+              - generic [ref=e338]:
+                - heading "Training load" [level=2] [ref=e339]
+                - link "Ask coach →" [ref=e340] [cursor=pointer]:
+                  - /url: /coach
+              - generic [ref=e341]:
+                - generic [ref=e342]: "1.53"
+                - generic [ref=e343]: Spike — injury risk
+              - generic [ref=e344]: 37.1 km last 7 days vs 24.2 km/wk avg · good 0.8–1.3 · sweet spot 1.0–1.1
+              - generic [ref=e345]:
+                - 'button "Week of 26 Oct: 21.4 km" [ref=e346] [cursor=pointer]':
+                  - generic: 21.4 km · 26 Oct
+                - 'button "Week of 2 Nov: 25.5 km" [ref=e348] [cursor=pointer]':
+                  - generic: 25.5 km · 2 Nov
+                - 'button "Week of 9 Nov: 13.5 km" [ref=e350] [cursor=pointer]':
+                  - generic: 13.5 km · 9 Nov
+                - 'button "Week of 16 Nov: 27.3 km" [ref=e352] [cursor=pointer]':
+                  - generic: 27.3 km · 16 Nov
+                - 'button "Week of 23 Nov: 29.1 km" [ref=e354] [cursor=pointer]':
+                  - generic: 29.1 km · 23 Nov
+                - 'button "Week of 30 Nov: 15 km" [ref=e356] [cursor=pointer]':
+                  - generic: 15 km · 30 Nov
+              - generic [ref=e358]: last 6 weeks → now · tap a week for details
+            - generic [ref=e360]:
+              - heading "Personal records" [level=2] [ref=e361]
+              - generic [ref=e362]:
+                - generic [ref=e363]:
+                  - generic [ref=e364]: 1K
+                  - generic [ref=e365]: 4:38
+                  - generic [ref=e366]: 4:38/km
+                - generic [ref=e367]:
+                  - generic [ref=e368]: 5K
+                  - generic [ref=e369]: 24:44
+                  - generic [ref=e370]: 4:57/km
+                - generic [ref=e371]:
+                  - generic [ref=e372]: 10K
+                  - generic [ref=e373]: 55:20
+                  - generic [ref=e374]: 5:32/km
+                - generic [ref=e375]:
+                  - generic [ref=e376]: Half marathon
+                  - generic [ref=e377]: 2:00:29
+                  - generic [ref=e378]: 5:43/km
+                - generic [ref=e379]:
+                  - generic [ref=e380]: Predicted (no PR yet)
+                  - generic [ref=e381]:
+                    - generic [ref=e382]: Marathon
+                    - generic [ref=e383]: ~4:11:12
+            - generic [ref=e385]:
+              - generic [ref=e386]:
+                - heading "Health" [level=2] [ref=e387]
+                - link "All data →" [ref=e388] [cursor=pointer]:
+                  - /url: /health
+              - generic [ref=e389]:
+                - generic [ref=e390]:
+                  - generic [ref=e391]: Resting HR
+                  - generic [ref=e392]: 61 bpm
+                - generic [ref=e393]:
+                  - generic [ref=e394]: HRV
+                  - generic [ref=e395]: 35 ms
+                - generic [ref=e396]:
+                  - generic [ref=e397]: Sleep
+                  - generic [ref=e398]: 7h19
+                - generic [ref=e399]:
+                  - generic [ref=e400]: Steps
+                  - generic [ref=e401]: 22,727
+                - generic [ref=e402]:
+                  - generic [ref=e403]: VO₂ max
+                  - generic [ref=e404]: "47.4"
+            - generic [ref=e406]:
+              - generic [ref=e407]:
+                - heading "Recent runs" [level=2] [ref=e408]
+                - link "View all →" [ref=e409] [cursor=pointer]:
+                  - /url: /runs
+              - generic [ref=e411]:
+                - link "Easy Z2 8K 3 Dec 8.01 km 5:53/km" [ref=e412] [cursor=pointer]:
+                  - /url: /runs/212
+                  - generic [ref=e413]:
+                    - generic [ref=e414]: Easy Z2 8K
+                    - generic [ref=e415]: 3 Dec
+                  - generic [ref=e416]:
+                    - generic [ref=e417]: 8.01 km
+                    - generic [ref=e418]: 5:53/km
+                - link "Afternoon Easy 7K 2 Dec 7.02 km 5:40/km" [ref=e419] [cursor=pointer]:
+                  - /url: /runs/211
+                  - generic [ref=e420]:
+                    - generic [ref=e421]: Afternoon Easy 7K
+                    - generic [ref=e422]: 2 Dec
+                  - generic [ref=e423]:
+                    - generic [ref=e424]: 7.02 km
+                    - generic [ref=e425]: 5:40/km
+                - link "Afternoon Long Run 15K 29 Nov 15.02 km 5:54/km" [ref=e426] [cursor=pointer]:
+                  - /url: /runs/210
+                  - generic [ref=e427]:
+                    - generic [ref=e428]: Afternoon Long Run 15K
+                    - generic [ref=e429]: 29 Nov
+                  - generic [ref=e430]:
+                    - generic [ref=e431]: 15.02 km
+                    - generic [ref=e432]: 5:54/km
+                - link "Afternoon Easy 7K 28 Nov 7.01 km 5:44/km" [ref=e433] [cursor=pointer]:
+                  - /url: /runs/209
+                  - generic [ref=e434]:
+                    - generic [ref=e435]: Afternoon Easy 7K
+                    - generic [ref=e436]: 28 Nov
+                  - generic [ref=e437]:
+                    - generic [ref=e438]: 7.01 km
+                    - generic [ref=e439]: 5:44/km
+                - link "Midday Strides 7K 24 Nov 7.08 km 6:09/km" [ref=e440] [cursor=pointer]:
+                  - /url: /runs/208
+                  - generic [ref=e441]:
+                    - generic [ref=e442]: Midday Strides 7K
+                    - generic [ref=e443]: 24 Nov
+                  - generic [ref=e444]:
+                    - generic [ref=e445]: 7.08 km
+                    - generic [ref=e446]: 6:09/km
+                - link "Long Run 14k w/ Luchi 22 Nov 14.01 km 6:19/km" [ref=e447] [cursor=pointer]:
+                  - /url: /runs/207
+                  - generic [ref=e448]:
+                    - generic [ref=e449]: Long Run 14k w/ Luchi
+                    - generic [ref=e450]: 22 Nov
+                  - generic [ref=e451]:
+                    - generic [ref=e452]: 14.01 km
+                    - generic [ref=e453]: 6:19/km
+                - link "Easy Z2 7K 20 Nov 7.24 km 6:12/km" [ref=e454] [cursor=pointer]:
+                  - /url: /runs/205
+                  - generic [ref=e455]:
+                    - generic [ref=e456]: Easy Z2 7K
+                    - generic [ref=e457]: 20 Nov
+                  - generic [ref=e458]:
+                    - generic [ref=e459]: 7.24 km
+                    - generic [ref=e460]: 6:12/km
+                - link "Run · 17 Nov 17 Nov 6.07 km 5:46/km" [ref=e461] [cursor=pointer]:
+                  - /url: /runs/204
+                  - generic [ref=e462]:
+                    - generic [ref=e463]: Run · 17 Nov
+                    - generic [ref=e464]: 17 Nov
+                  - generic [ref=e465]:
+                    - generic [ref=e466]: 6.07 km
+                    - generic [ref=e467]: 5:46/km
+                - link "Progression Tempo 7K 12 Nov 7.45 km 5:25/km" [ref=e468] [cursor=pointer]:
+                  - /url: /runs/202
+                  - generic [ref=e469]:
+                    - generic [ref=e470]: Progression Tempo 7K
+                    - generic [ref=e471]: 12 Nov
+                  - generic [ref=e472]:
+                    - generic [ref=e473]: 7.45 km
+                    - generic [ref=e474]: 5:25/km
+                - link "Midday Easy 6K 10 Nov 6.02 km 6:18/km" [ref=e475] [cursor=pointer]:
+                  - /url: /runs/199
+                  - generic [ref=e476]:
+                    - generic [ref=e477]: Midday Easy 6K
+                    - generic [ref=e478]: 10 Nov
+                  - generic [ref=e479]:
+                    - generic [ref=e480]: 6.02 km
+                    - generic [ref=e481]: 6:18/km
+                - link "Easy Long 12K 8 Nov 12.02 km 6:04/km" [ref=e482] [cursor=pointer]:
+                  - /url: /runs/198
+                  - generic [ref=e483]:
+                    - generic [ref=e484]: Easy Long 12K
+                    - generic [ref=e485]: 8 Nov
+                  - generic [ref=e486]:
+                    - generic [ref=e487]: 12.02 km
+                    - generic [ref=e488]: 6:04/km
+                - link "LTHR test (aborted — too fast, pain) 5 Nov 5.00 km 5:33/km" [ref=e489] [cursor=pointer]:
+                  - /url: /runs/196
+                  - generic [ref=e490]:
+                    - generic [ref=e491]: LTHR test (aborted — too fast, pain)
+                    - generic [ref=e492]: 5 Nov
+                  - generic [ref=e493]:
+                    - generic [ref=e494]: 5.00 km
+                    - generic [ref=e495]: 5:33/km
+                - link "LTHR test warmup 5 Nov 2.44 km 7:25/km" [ref=e496] [cursor=pointer]:
+                  - /url: /runs/197
+                  - generic [ref=e497]:
+                    - generic [ref=e498]: LTHR test warmup
+                    - generic [ref=e499]: 5 Nov
+                  - generic [ref=e500]:
+                    - generic [ref=e501]: 2.44 km
+                    - generic [ref=e502]: 7:25/km
+                - link "Easy Z2 6K 3 Nov 6.00 km 6:23/km" [ref=e503] [cursor=pointer]:
+                  - /url: /runs/195
+                  - generic [ref=e504]:
+                    - generic [ref=e505]: Easy Z2 6K
+                    - generic [ref=e506]: 3 Nov
+                  - generic [ref=e507]:
+                    - generic [ref=e508]: 6.00 km
+                    - generic [ref=e509]: 6:23/km
+                - link "Easy Z2 10K 1 Nov 10.40 km 6:09/km" [ref=e510] [cursor=pointer]:
+                  - /url: /runs/194
+                  - generic [ref=e511]:
+                    - generic [ref=e512]: Easy Z2 10K
+                    - generic [ref=e513]: 1 Nov
+                  - generic [ref=e514]:
+                    - generic [ref=e515]: 10.40 km
+                    - generic [ref=e516]: 6:09/km
+                - link "Easy Z2 6K 30 Oct 6.01 km 5:44/km" [ref=e517] [cursor=pointer]:
+                  - /url: /runs/193
+                  - generic [ref=e518]:
+                    - generic [ref=e519]: Easy Z2 6K
+                    - generic [ref=e520]: 30 Oct
+                  - generic [ref=e521]:
+                    - generic [ref=e522]: 6.01 km
+                    - generic [ref=e523]: 5:44/km
+  - alert [ref=e29]
+  - generic [aria-hidden] [ref=e524]: "0"
