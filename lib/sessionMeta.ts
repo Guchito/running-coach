@@ -6,6 +6,12 @@ import { gymTypeLabel } from "./gym";
 
 export const RUN_COLOR = "#2563eb"; // electric blue
 export const RACE_COLOR = "#7c3aed"; // violet — a race is not another training run
+export const INDOOR_COLOR = "#60a5fa"; // light blue — a run, but wrist-estimated pace
+
+// Session type for a runs-table row: indoor runs get their own colour/icon/filter.
+export function runType(r: { sport: Sport; summary?: { indoor?: boolean } }): string {
+  return r.summary?.indoor ? "treadmill" : r.sport;
+}
 
 export const SPORT_LABEL: Record<Sport, string> = {
   running: "Run",
@@ -55,7 +61,8 @@ export function sessionColor(
   type?: string | null,
   isRace = false
 ): string {
-  if (kind === "run") return isRace ? RACE_COLOR : SPORT_COLOR[type as Sport] ?? RUN_COLOR;
+  if (kind === "run")
+    return isRace ? RACE_COLOR : type === "treadmill" ? INDOOR_COLOR : SPORT_COLOR[type as Sport] ?? RUN_COLOR;
   return GYM_TYPE_COLOR[type as GymType] ?? GYM_TYPE_COLOR.other;
 }
 
@@ -64,7 +71,8 @@ export function sessionTypeLabel(
   type?: string | null,
   isRace = false
 ): string {
-  if (kind === "run") return isRace ? "Race" : SPORT_LABEL[type as Sport] ?? "Run";
+  if (kind === "run")
+    return isRace ? "Race" : type === "treadmill" ? "Indoor run" : SPORT_LABEL[type as Sport] ?? "Run";
   return gymTypeLabel(type ?? "other");
 }
 

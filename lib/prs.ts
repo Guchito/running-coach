@@ -96,7 +96,9 @@ function bestWholeRunEffort(runs: RunRow[], d: StdDistance): BestEffort | null {
   };
 }
 
-export function runningRecords(runs: RunRow[]): RunningRecords {
+export function runningRecords(allRuns: RunRow[]): RunningRecords {
+  // Indoor pace is a wrist estimate, so it can't set records or predictions.
+  const runs = allRuns.filter((r) => !r.summary?.indoor);
   const efforts: BestEffort[] = [];
   for (const d of STD_DISTANCES) {
     const e = d.km != null ? bestKmEffort(runs, d) : bestWholeRunEffort(runs, d);

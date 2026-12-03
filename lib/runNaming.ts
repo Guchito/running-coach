@@ -55,6 +55,7 @@ export async function generateRunName(
 
   const stats = [
     startLine,
+    run.summary.indoor ? "Indoor/treadmill run — the name MUST start with \"Indoor\"" : null,
     `Distance: ${formatDistance(run.distanceM)}`,
     `Time: ${formatDuration(run.durationSec)}`,
     `Avg pace: ${formatPace(run.avgPaceSecPerKm)}`,

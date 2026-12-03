@@ -1,5 +1,6 @@
 import type { GymSession, HrZone, RunRow, SeriesPoint, Split } from "./types";
 import { isoDate } from "./trainingLoad";
+import { runType } from "./sessionMeta";
 
 // Strava-premium-style training metrics, all derived from data we already
 // store: Relative Effort (HR load per session), Fitness & Freshness
@@ -53,7 +54,7 @@ export function effortSessions(runs: RunRow[], gym: GymSession[], zones: HrZone[
     const effort = relativeEffort(r.summary?.hrHistogram, zones, r.durationSec);
     if (effort == null) continue;
     const { id, name, startedAt, durationSec } = r;
-    out.push({ id, kind: "run", type: r.sport, name, startedAt, durationSec, effort, href: `/runs/${id}` });
+    out.push({ id, kind: "run", type: runType(r), name, startedAt, durationSec, effort, href: `/runs/${id}` });
   }
   for (const g of gym) {
     // ponytail: gym only stores avg HR, so the whole session counts at that HR.

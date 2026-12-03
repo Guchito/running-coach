@@ -36,9 +36,15 @@ type FitLap = {
 export type FitMessages = {
   recordMesgs?: FitRecord[];
   lapMesgs?: FitLap[];
-  sessionMesgs?: { sport?: string | number }[];
-  sportMesgs?: { sport?: string | number }[];
+  sessionMesgs?: { sport?: string | number; subSport?: string | number }[];
+  sportMesgs?: { sport?: string | number; subSport?: string | number }[];
 };
+
+// Treadmill/indoor runs: pace comes from the wrist, not GPS, so it's an estimate.
+export function fitIndoor(messages: FitMessages): boolean {
+  const raw = messages.sessionMesgs?.[0]?.subSport ?? messages.sportMesgs?.[0]?.subSport;
+  return /indoor|treadmill/i.test(String(raw ?? ""));
+}
 
 // The file's sport tag. Lives on the session message; older/partial files fall
 // back to the sport message. Untagged (CSV-era) files are runs.
@@ -148,5 +154,6 @@ export function parseRunFit(buffer: Buffer | Uint8Array): RunSummary {
   if (rows.length === 0) {
     throw new Error("No GPS/record data found in this .fit file.");
   }
-  return { ...summarizeRows(rows), sport: fitSport(messages as FitMessages) };
+  const m = messages as FitMessages;
+  return { ...summarizeRows(rows), sport: fitSport(m), ...(fitIndoor(m) && { indoor: true }) };
 }
