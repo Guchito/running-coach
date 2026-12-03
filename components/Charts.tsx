@@ -505,6 +505,7 @@ export function LapsChart({ laps }: { laps: LapSplit[] }) {
 
 // ---- Dashboard: pace & distance trends across runs ----
 type TrendPoint = { date: string; km: number; paceSecPerKm: number };
+type TrendRow = TrendPoint & { paceAvg: number; kmAvg: number };
 
 // Day-month tick for the trend X axes (data key is a YYYY-MM-DD string).
 function dayMonthTick(d: string): string {
@@ -513,16 +514,82 @@ function dayMonthTick(d: string): string {
   return `${Number(day)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(m) - 1] ?? m}`;
 }
 
-// Shared tooltip: always shows BOTH the run's pace and its distance, whichever
-// metric the chart plots. `active`/`payload`/`label` come from Recharts.
+// Range chips for the trend charts. Longer ranges average over a longer
+// window, so the line shows the season's direction rather than week-to-week noise.
+const TREND_RANGES = [
+  { label: "1M", months: 1, avgDays: 7, avgLabel: "7-day" },
+  { label: "3M", months: 3, avgDays: 14, avgLabel: "2-week" },
+  { label: "6M", months: 6, avgDays: 30, avgLabel: "30-day" },
+  { label: "12M", months: 12, avgDays: 60, avgLabel: "60-day" },
+  { label: "All", months: 0, avgDays: 90, avgLabel: "90-day" },
+];
+
+const DAY_MS = 86400000;
+
+function useTrendRange(trend: TrendPoint[]) {
+  const [months, setMonths] = useState(3);
+  const [showAvg, setShowAvg] = useState(false);
+  const range = TREND_RANGES.find((r) => r.months === months)!;
+  const from = new Date();
+  from.setMonth(from.getMonth() - months);
+  const cutoff = months ? from.toISOString().slice(0, 10) : "";
+  const chips = (
+    <div className="flex items-center gap-2 mb-3">
+      {TREND_RANGES.map((r) => (
+        <button
+          key={r.months}
+          onClick={() => setMonths(r.months)}
+          aria-pressed={months === r.months}
+          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+            months === r.months
+              ? "border-transparent bg-ink text-white"
+              : "border-border text-muted hover:bg-black/4"
+          }`}
+        >
+          {r.label}
+        </button>
+      ))}
+      <button
+        onClick={() => setShowAvg((v) => !v)}
+        aria-pressed={showAvg}
+        title={`${range.avgLabel} rolling average`}
+        className={`ml-auto rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+          showAvg ? "border-ink text-foreground" : "border-border text-muted hover:bg-black/4"
+        }`}
+      >
+        Trend
+      </button>
+    </div>
+  );
+  // Each point averages the runs in the `avgDays` before it, over the full
+  // history, so the first runs in the range still have their lead-in.
+  // ponytail: O(n²) window scan, fine for a few thousand runs.
+  const rows: TrendRow[] = trend.map((t) => {
+    const end = Date.parse(t.date);
+    const w = trend.filter((p) => {
+      const d = Date.parse(p.date);
+      return d <= end && d > end - range.avgDays * DAY_MS;
+    });
+    const mean = (f: (p: TrendPoint) => number) => w.reduce((a, p) => a + f(p), 0) / w.length;
+    return { ...t, paceAvg: Math.round(mean((p) => p.paceSecPerKm)), kmAvg: +mean((p) => p.km).toFixed(2) };
+  });
+  return [chips, rows.filter((t) => t.date >= cutoff), showAvg] as const;
+}
+
+// Shared tooltip: the run's pace and distance, plus the trend value of
+// whichever metric the chart plots. `active`/`payload`/`label` come from Recharts.
 function TrendTooltip({
   active,
   payload,
   label,
+  metric,
+  showAvg,
 }: {
   active?: boolean;
-  payload?: { payload: TrendPoint }[];
+  payload?: { payload: TrendRow }[];
   label?: string;
+  metric: "pace" | "km";
+  showAvg: boolean;
 }) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
@@ -535,60 +602,125 @@ function TrendTooltip({
       <div className="text-muted">
         Distance: <span className="text-foreground tabular-nums">{p.km.toFixed(2)} km</span>
       </div>
+      {showAvg && <div className="text-muted mt-1 pt-1 border-t border-border">
+        Trend:{" "}
+        <span className="text-foreground tabular-nums">
+          {metric === "pace" ? formatPace(p.paceAvg) : `${p.kmAvg.toFixed(2)} km`}
+        </span>
+      </div>}
     </div>
   );
 }
 
-export function PaceTrendChart({ trend }: { trend: TrendPoint[] }) {
+// Runs as the main line over a soft fill; optional rolling average as a light dashed line.
+function TrendChart({
+  all,
+  metric,
+  color,
+  empty,
+}: {
+  all: TrendPoint[];
+  metric: "pace" | "km";
+  color: string;
+  empty: string;
+}) {
+  const [chips, trend, showAvg] = useTrendRange(all);
   if (trend.length < 2) {
     return (
-      <div className="h-55 grid place-items-center text-sm text-muted">
-        Upload at least two runs to see your pace trend.
-      </div>
+      <>
+        {chips}
+        <div className="h-55 grid place-items-center text-sm text-muted">
+          {all.length < 2 ? empty : "Fewer than two runs in this range."}
+        </div>
+      </>
     );
   }
+  const pace = metric === "pace";
   const ax = paceAxis(trend.map((t) => t.paceSecPerKm));
+  const fillId = `trendFill-${metric}`;
+  const axisProps = {
+    fontSize: 11,
+    stroke: "#9ca3af",
+    tick: { fill: "#9ca3af" },
+    tickLine: false,
+    axisLine: false,
+  };
   return (
-    <InViewChart height={220}>
-      <LineChart
-        data={trend}
-        margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
-      >
-        <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis
-          dataKey="date"
-          fontSize={11}
-          stroke="#9ca3af"
-          tick={{ fill: "#9ca3af" }}
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={dayMonthTick}
-        />
-        <YAxis
-          tickFormatter={paceTick}
-          fontSize={11}
-          stroke="#9ca3af"
-          tick={{ fill: "#9ca3af" }}
-          tickLine={false}
-          axisLine={false}
-          reversed
-          domain={ax.domain}
-          ticks={ax.ticks}
-          interval={0}
-          width={44}
-        />
-        <Tooltip content={<TrendTooltip />} />
-        <Line
-          type="monotone"
-          dataKey="paceSecPerKm"
-          stroke={ACCENT}
-          strokeWidth={2}
-          dot={{ r: 3, fill: ACCENT }}
-        />
-      </LineChart>
-    </InViewChart>
+    <>
+      {chips}
+      <InViewChart height={220}>
+        <ComposedChart data={trend} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+          <defs>
+            <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.18} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke={GRID} vertical={false} />
+          <XAxis dataKey="date" {...axisProps} tickFormatter={dayMonthTick} minTickGap={24} />
+          {pace ? (
+            <YAxis
+              {...axisProps}
+              tickFormatter={paceTick}
+              reversed
+              domain={ax.domain}
+              ticks={ax.ticks}
+              interval={0}
+              width={44}
+            />
+          ) : (
+            <YAxis
+              {...axisProps}
+              domain={[(min: number) => Math.max(0, Math.floor(min - 1)), (max: number) => Math.ceil(max + 1)]}
+              width={44}
+            />
+          )}
+          <Tooltip
+            content={<TrendTooltip metric={metric} showAvg={showAvg} />}
+            cursor={{ stroke: "#d1d5db", strokeDasharray: "3 3" }}
+          />
+          {/* Pace axis is reversed, so fill toward the slow (bottom) edge. */}
+          <Area
+            type="monotone"
+            dataKey={pace ? "paceSecPerKm" : "km"}
+            stroke={color}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+            fill={`url(#${fillId})`}
+            baseValue={pace ? ax.domain[1] : undefined}
+            dot={{ r: 3, fill: color, stroke: "#fff", strokeWidth: 1.5 }}
+            activeDot={{ r: 5, fill: color, stroke: "#fff", strokeWidth: 2 }}
+          />
+          {showAvg && (
+            <Line
+              type="basis"
+              dataKey={pace ? "paceAvg" : "kmAvg"}
+              stroke={color}
+              strokeOpacity={0.45}
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={false}
+              activeDot={false}
+            />
+          )}
+        </ComposedChart>
+      </InViewChart>
+    </>
   );
 }
+
+export function PaceTrendChart({ trend }: { trend: TrendPoint[] }) {
+  return (
+    <TrendChart all={trend} metric="pace" color={ACCENT} empty="Upload at least two runs to see your pace trend." />
+  );
+}
+
+export function DistanceTrendChart({ trend }: { trend: TrendPoint[] }) {
+  return (
+    <TrendChart all={trend} metric="km" color={INK} empty="Upload at least two runs to see your distance trend." />
+  );
+}
+
 
 // ---- Exercise history: top-set progression for one movement ----
 export type ExercisePoint = {
@@ -694,49 +826,6 @@ export function ExerciseTrendChart({
   );
 }
 
-export function DistanceTrendChart({ trend }: { trend: TrendPoint[] }) {
-  if (trend.length < 2) {
-    return (
-      <div className="h-55 grid place-items-center text-sm text-muted">
-        Upload at least two runs to see your distance trend.
-      </div>
-    );
-  }
-  return (
-    <InViewChart height={220}>
-      <LineChart data={trend} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-        <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis
-          dataKey="date"
-          fontSize={11}
-          stroke="#9ca3af"
-          tick={{ fill: "#9ca3af" }}
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={dayMonthTick}
-        />
-        <YAxis
-          tickFormatter={(v) => `${v}`}
-          fontSize={11}
-          stroke="#9ca3af"
-          tick={{ fill: "#9ca3af" }}
-          tickLine={false}
-          axisLine={false}
-          domain={[(min: number) => Math.max(0, Math.floor(min - 1)), (max: number) => Math.ceil(max + 1)]}
-          width={44}
-        />
-        <Tooltip content={<TrendTooltip />} />
-        <Line
-          type="monotone"
-          dataKey="km"
-          stroke={INK}
-          strokeWidth={2}
-          dot={{ r: 3, fill: INK }}
-        />
-      </LineChart>
-    </InViewChart>
-  );
-}
 
 type FitnessPoint = {
   date: string;
