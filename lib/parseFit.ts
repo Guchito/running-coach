@@ -36,9 +36,15 @@ type FitLap = {
 export type FitMessages = {
   recordMesgs?: FitRecord[];
   lapMesgs?: FitLap[];
-  sessionMesgs?: { sport?: string | number }[];
-  sportMesgs?: { sport?: string | number }[];
+  sessionMesgs?: { sport?: string | number; subSport?: string | number }[];
+  sportMesgs?: { sport?: string | number; subSport?: string | number }[];
 };
+
+// Treadmill/indoor runs: pace comes from the wrist, not GPS, so it's an estimate.
+export function fitIndoor(messages: FitMessages): boolean {
+  const raw = messages.sessionMesgs?.[0]?.subSport ?? messages.sportMesgs?.[0]?.subSport;
+  return /indoor|treadmill/i.test(String(raw ?? ""));
+}
 
 // The file's sport tag. Lives on the session message; older/partial files fall
 // back to the sport message. Untagged (CSV-era) files are runs.
@@ -87,7 +93,28 @@ export function fitMessagesToRows(messages: FitMessages): Row[] {
   const medianCad = rawCads.length ? rawCads[Math.floor(rawCads.length / 2)] : 0;
   const cadenceFactor = medianCad > 120 ? 0.5 : 1;
 
-  return records.map((r) => {
+  // Apple Watch indoor runs store garbage record speed (~16.7 m/s) while the
+  // distance series is right. If the median speed disagrees with distance/time
+  // by >50%, derive speed from distance over a ±5-sample window instead.
+  const sec = (i: number) => records[i].timestamp!.getTime() / 1000;
+  const last = records.length - 1;
+  const totalDist = records[last].distance ?? 0;
+  const avgSpeed = last > 0 ? totalDist / (sec(last) - sec(0)) : 0;
+  const speeds = records
+    .map((r) => r.enhancedSpeed ?? r.speed)
+    .filter((s): s is number => s != null && s > 0)
+    .sort((a, b) => a - b);
+  const medianSpeed = speeds.length ? speeds[Math.floor(speeds.length / 2)] : 0;
+  const speedBroken =
+    avgSpeed > 0 && (medianSpeed === 0 || Math.abs(medianSpeed / avgSpeed - 1) > 0.5);
+  const derivedSpeed = (i: number) => {
+    const a = Math.max(0, i - 5), b = Math.min(last, i + 5);
+    const da = records[a].distance, db = records[b].distance;
+    const dt = sec(b) - sec(a);
+    return da != null && db != null && dt > 0 ? (db - da) / dt : null;
+  };
+
+  return records.map((r, i) => {
     const t = r.timestamp!.getTime();
     const lap = lapFor(t);
     const cadRaw = r.cadence != null ? r.cadence + (r.fractionalCadence ?? 0) : null;
@@ -98,7 +125,7 @@ export function fitMessagesToRows(messages: FitMessages): Row[] {
       cadence: cadRaw != null ? cadRaw * cadenceFactor : null,
       elev: r.enhancedAltitude ?? r.altitude ?? null,
       dist: r.distance ?? null,
-      speed: r.enhancedSpeed ?? r.speed ?? null,
+      speed: speedBroken ? derivedSpeed(i) : r.enhancedSpeed ?? r.speed ?? null,
       stride: r.stepLength ?? null,
       vo: r.verticalOscillation ?? null,
       gct: r.stanceTime ?? null,
@@ -127,5 +154,6 @@ export function parseRunFit(buffer: Buffer | Uint8Array): RunSummary {
   if (rows.length === 0) {
     throw new Error("No GPS/record data found in this .fit file.");
   }
-  return { ...summarizeRows(rows), sport: fitSport(messages as FitMessages) };
+  const m = messages as FitMessages;
+  return { ...summarizeRows(rows), sport: fitSport(m), ...(fitIndoor(m) && { indoor: true }) };
 }

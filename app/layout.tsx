@@ -43,7 +43,7 @@ export default async function RootLayout({
         <div className="flex min-h-screen">
           <Nav email={session?.email ?? null} demo={session?.demo} />
           <main id="main" className="flex-1 min-w-0">{children}</main>
-          <NotificationStack authed={!!session?.email} />
+          <NotificationStack authed={!!session?.email && !session?.demo} />
         </div>
       </body>
     </html>

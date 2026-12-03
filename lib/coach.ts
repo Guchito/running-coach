@@ -138,6 +138,9 @@ function buildLthrTestContext(
   return `LTHR TEST: ${parts.join(" ")}`;
 }
 
+const indoorTag = (r: RunRow) =>
+  r.summary.indoor ? " INDOOR (wrist pace, may be off — judge by HR)" : "";
+
 // Compact, model-friendly summary of run history. Most recent first.
 // Full per-run detail (HR, cadence, elevation, intervals, km splits).
 function runDetail(r: RunRow, opts: { tag?: string; intervals?: boolean } = {}): string {
@@ -168,7 +171,7 @@ function runDetail(r: RunRow, opts: { tag?: string; intervals?: boolean } = {}):
       : "";
 
   return [
-    `- [#${r.id}] ${r.startedAt.slice(0, 10)} "${r.name}"${opts.tag ?? ""}: ${formatDistance(r.distanceM)} in ${formatDuration(
+    `- [#${r.id}] ${r.startedAt.slice(0, 10)} "${r.name}"${indoorTag(r)}${opts.tag ?? ""}: ${formatDistance(r.distanceM)} in ${formatDuration(
       r.durationSec
     )}, avg ${formatPace(r.avgPaceSecPerKm)}`,
     `    HR avg/max ${r.avgHr ? Math.round(r.avgHr) : "—"}/${r.maxHr ? Math.round(r.maxHr) : "—"}`,
@@ -182,7 +185,7 @@ function runDetail(r: RunRow, opts: { tag?: string; intervals?: boolean } = {}):
 
 // One-line run summary (no splits/intervals) for the lean default context.
 function runOneLine(r: RunRow): string {
-  return `- [#${r.id}] ${r.startedAt.slice(0, 10)} "${r.name}": ${formatDistance(r.distanceM)} in ${formatDuration(
+  return `- [#${r.id}] ${r.startedAt.slice(0, 10)} "${r.name}"${indoorTag(r)}: ${formatDistance(r.distanceM)} in ${formatDuration(
     r.durationSec
   )}, ${formatPace(r.avgPaceSecPerKm)}, HR ${r.avgHr ? Math.round(r.avgHr) : "—"}`;
 }
@@ -210,10 +213,22 @@ export function buildRecentRunsContext(runs: RunRow[], recentDetail = 1, summari
     return "RUN HISTORY: (no runs uploaded yet.)";
   }
   const totalKm = runs.reduce((a, r) => a + r.distanceM, 0) / 1000;
-  const detailed = runs.slice(0, recentDetail).map((r, i) =>
-    runDetail(r, { tag: i === 0 ? " [MOST RECENT]" : "", intervals: true })
-  );
-  const rest = runs.slice(recentDetail, recentDetail + summarized).map(runOneLine);
+  // The run they just uploaded is the one they want to discuss, even when it
+  // started before another run (e.g. a late upload of yesterday's run).
+  const lastUpload = runs.reduce((a, r) => (r.createdAt > a.createdAt ? r : a));
+  const picked = new Set([...runs.slice(0, recentDetail), lastUpload]);
+  const detailed = runs
+    .filter((r) => picked.has(r))
+    .map((r, i) =>
+      runDetail(r, {
+        tag: (i === 0 ? " [MOST RECENT]" : "") + (r === lastUpload ? " [LATEST UPLOAD]" : ""),
+        intervals: true,
+      })
+    );
+  const rest = runs
+    .filter((r) => !picked.has(r))
+    .slice(0, summarized)
+    .map(runOneLine);
   return [
     `RUN HISTORY (${runs.length} runs, ${totalKm.toFixed(1)} km total). Latest shown in detail; a few prior runs summarized. ` +
       `Call get_training_history for full per-run detail (splits/intervals across more runs) when building or revising a plan or analyzing trends.`,

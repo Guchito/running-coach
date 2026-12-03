@@ -1,6 +1,6 @@
 import { Decoder, Stream } from "@garmin/fitsdk";
 import { parseRunCsv, summarizeRows } from "./parseRun";
-import { parseRunFit, fitMessagesToRows, fitSport, type FitMessages } from "./parseFit";
+import { parseRunFit, fitMessagesToRows, fitSport, fitIndoor, type FitMessages } from "./parseFit";
 import { parseGymFit, parseGymTcx, gymSummaryFromMessages, type GymFitMessages } from "./parseGym";
 import { isStrengthSport } from "./gym";
 import type { RunSummary, GymSummary, Sport } from "./types";
@@ -30,6 +30,7 @@ export function runNameFromFile(filename: string, startedAt: string, sport: Spor
   const base = filename.replace(/\.(csv|fit)$/i, "").trim();
   const date = startedAt.slice(0, 10);
   const label = SPORT_LABEL[sport];
+  if (/indoor running/i.test(base)) return `Indoor ${label} · ${date}`;
   if (/outdoor (running|walking|cycling|swimming|rowing)/i.test(base)) return `Outdoor ${label} · ${date}`;
   return base.length > 40 || base.length === 0 ? `${label} · ${date}` : base;
 }
@@ -116,7 +117,11 @@ export function parseActivityFile(
     }
     // Walks/rides/swims keep the full run-style data but carry their sport so
     // they're stored alongside runs without feeding the running stats.
-    return { kind: "run", summary: { ...summarizeRows(rows), sport: fitSport(m as FitMessages) } };
+    const fm = m as FitMessages;
+    return {
+      kind: "run",
+      summary: { ...summarizeRows(rows), sport: fitSport(fm), ...(fitIndoor(fm) && { indoor: true }) },
+    };
   }
 
   if (ext === "tcx") {

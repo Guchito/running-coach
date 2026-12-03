@@ -42,6 +42,7 @@ export type Sport = "running" | "walking" | "cycling" | "swimming" | "rowing" | 
 
 export type RunSummary = {
   sport?: Sport;              // absent on older rows -> "running"
+  indoor?: boolean;           // treadmill/indoor: wrist-estimated pace, no GPS
   startedAt: string;          // ISO8601 of first sample
   durationSec: number;
   movingSec: number;          // seconds with speed above walking threshold

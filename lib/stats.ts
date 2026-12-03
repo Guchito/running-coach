@@ -38,7 +38,7 @@ export function computeStats(runs: RunRow[]): DashboardStats {
     }
     if (r.distanceM > longestRunM) longestRunM = r.distanceM;
     // Only count "real" pace from runs of at least 1 km.
-    if (r.distanceM >= 1000 && (bestPace === null || r.avgPaceSecPerKm < bestPace)) {
+    if (r.distanceM >= 1000 && !r.summary?.indoor && (bestPace === null || r.avgPaceSecPerKm < bestPace)) {
       bestPace = r.avgPaceSecPerKm;
     }
   }

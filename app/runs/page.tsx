@@ -2,7 +2,7 @@ import { listRuns, listCrossTraining, listGymSessions, listGoals } from "@/lib/d
 import { formatPace, formatDuration, formatDistance, formatDatesInText } from "@/lib/parseRun";
 import { PageShell, Button, EmptyState } from "@/components/ui";
 import { SessionHistory } from "@/components/SessionHistory";
-import { sessionColor, sessionTypeLabel, type SessionLite } from "@/lib/sessionMeta";
+import { runType, sessionColor, sessionTypeLabel, type SessionLite } from "@/lib/sessionMeta";
 import { requireUserId } from "@/lib/auth";
 import { estimateIntensity } from "@/lib/gymIntensity";
 
@@ -29,10 +29,10 @@ export default async function RunsPage() {
       (r): SessionLite => ({
         id: r.id,
         kind: "run",
-        type: r.sport,
+        type: runType(r),
         isRace: raceRunIds.has(r.id),
-        typeLabel: sessionTypeLabel("run", r.sport, raceRunIds.has(r.id)),
-        color: sessionColor("run", r.sport, raceRunIds.has(r.id)),
+        typeLabel: sessionTypeLabel("run", runType(r), raceRunIds.has(r.id)),
+        color: sessionColor("run", runType(r), raceRunIds.has(r.id)),
         name: formatDatesInText(r.name),
         startedAt: r.startedAt,
         href: `/runs/${r.id}`,

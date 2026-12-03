@@ -45,6 +45,16 @@ export function SessionGlyph({
       </svg>
     );
   }
+  if (kind === "run" && type === "treadmill") {
+    // The runner, shrunk and lifted onto a belt with a console post.
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+        <path d={SPORT_PATH.running} transform="translate(3 1.8) scale(0.78)" />
+        <rect x="1" y="20" width="22" height="2.4" rx="1.2" />
+        <rect x="19.6" y="9" width="2" height="11" rx="1" />
+      </svg>
+    );
+  }
   const d = kind === "run" ? SPORT_PATH[type ?? "running"] ?? SPORT_PATH.running : GYM_PATH;
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>

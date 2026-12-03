@@ -53,3 +53,4 @@ next-env.d.ts
 
 # GPS backfill safety copies (personal data)
 gps-backfill-backup-*.json
+.playwright-mcp/
