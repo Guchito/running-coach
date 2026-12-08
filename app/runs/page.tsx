@@ -36,9 +36,9 @@ export default async function RunsPage() {
         name: formatDatesInText(r.name),
         startedAt: r.startedAt,
         href: `/runs/${r.id}`,
-        meta: `${formatDistance(r.distanceM)} · ${formatDuration(r.durationSec)} · ${formatPace(
-          r.avgPaceSecPerKm
-        )}${r.avgHr ? ` · HR ${Math.round(r.avgHr)}` : ""}`,
+        meta: `${formatDistance(r.distanceM)} · ${formatDuration(r.durationSec)}${
+          r.sport === "sports" ? "" : ` · ${formatPace(r.avgPaceSecPerKm)}`
+        }${r.avgHr ? ` · HR ${Math.round(r.avgHr)}` : ""}`,
         distanceM: r.distanceM,
         paceSecPerKm: r.avgPaceSecPerKm,
       })

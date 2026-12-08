@@ -54,11 +54,13 @@ export default async function RunDetail({
   const matches = run.sport === "running" ? matchedRuns(run, runs) : [];
   const hilly = s.elevGainM + s.elevLossM >= 20;
   const gap = hilly ? runGap(s.series) : null;
+  // Field/court sports: pace, splits and running form are meaningless.
+  const isSports = run.sport === "sports";
 
   const ask = encodeURIComponent(
     `Please analyze my run "${run.name}" — ${formatDistance(run.distanceM)} in ${formatDuration(
       run.durationSec,
-    )}, avg ${formatPace(run.avgPaceSecPerKm)}. Tell me how it went, update my weekly and macro ` +
+    )}${isSports ? "" : `, avg ${formatPace(run.avgPaceSecPerKm)}`}. Tell me how it went, update my weekly and macro ` +
       `plan if it changes anything, and if it was a race or affects my goals, tell me what you'd recommend.`,
   );
 
@@ -90,15 +92,15 @@ export default async function RunDetail({
       {isNew && <RunReview run={run} />}
 
       {/* Headline stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className={`grid grid-cols-2 ${isSports ? "md:grid-cols-3" : "md:grid-cols-4"} gap-4 mb-6`}>
         <Stat label="Distance" value={formatDistance(run.distanceM)} appear={0} />
         <Stat label="Time" value={formatDuration(run.durationSec)} appear={1} />
-        <Stat
+        {!isSports && <Stat
           label="Avg pace"
           value={formatPace(run.avgPaceSecPerKm)}
           sub={`moving ${formatPace(s.avgMovingPaceSecPerKm)}${gap ? ` · GAP ${formatPace(gap)}` : ""}`}
           appear={2}
-        />
+        />}
         <Stat
           label="Avg / max HR"
           value={`${s.avgHr ? Math.round(s.avgHr) : "—"} / ${s.maxHr ? Math.round(s.maxHr) : "—"}`}
@@ -122,12 +124,12 @@ export default async function RunDetail({
             <strong className="text-foreground">−{Math.round(s.elevLossM)} m</strong>
           </span>
         </div>
-        <CombinedChart series={s.series} />
+        <CombinedChart series={s.series} noPace={isSports} />
       </Card>
 
       {/* Splits — kilometers or workout intervals. A run without any (manual
           entry, bulk CSV import) gets an editor to add them after the fact. */}
-      <div className="mb-2 md:mb-6">
+      {!isSports && <div className="mb-2 md:mb-6">
         {s.splits.length === 0 && (s.laps ?? []).length === 0 ? (
           <AddSplitsCard
             runId={run.id}
@@ -142,7 +144,7 @@ export default async function RunDetail({
             gaps={hilly ? splitGaps(s.series, s.splits) : undefined}
           />
         )}
-      </div>
+      </div>}
 
       {self && (
         <>
@@ -181,8 +183,8 @@ export default async function RunDetail({
       )}
 
       {/* Form metrics + effort */}
-      <div className="grid md:grid-cols-2 gap-2 md:gap-6">
-        <Card className="p-5">
+      <div className={`grid gap-2 md:gap-6 ${isSports ? "" : "md:grid-cols-2"}`}>
+        {!isSports && <Card className="p-5">
           <h2 className="font-medium mb-3">Running form</h2>
           <dl className="grid grid-cols-2 gap-y-3 text-sm">
             <Metric
@@ -212,7 +214,7 @@ export default async function RunDetail({
               value={`${(s.avgSpeed * 3.6).toFixed(1)} km/h`}
             />
           </dl>
-        </Card>
+        </Card>}
 
         <Card className="p-5">
           <h2 className="font-medium mb-3">Effort breakdown</h2>
