@@ -142,10 +142,10 @@ const METRICS: {
 // axis if a higher-priority one is toggled off.
 const AXIS_PRIORITY: MetricKey[] = ["pace", "hr", "spm", "elev"];
 
-export function CombinedChart({ series }: { series: SeriesPoint[] }) {
+export function CombinedChart({ series, noPace }: { series: SeriesPoint[]; noPace?: boolean }) {
   const data = series.map((p) => ({
     km: +(p.distM / 1000).toFixed(2),
-    pace: p.paceSecPerKm && p.paceSecPerKm < 1200 ? Math.round(p.paceSecPerKm) : null,
+    pace: !noPace && p.paceSecPerKm && p.paceSecPerKm < 1200 ? Math.round(p.paceSecPerKm) : null,
     hr: p.hr,
     spm: p.cadence ? Math.round(p.cadence * 2) : null, // watch logs per-leg; ×2 = steps/min
     elev: p.elevM,

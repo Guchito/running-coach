@@ -30,7 +30,7 @@ export function RunReview({ run }: { run: RunRow }) {
 
     const prompt =
       `I just uploaded my run "${run.name}" — ${formatDistance(run.distanceM)} in ` +
-      `${formatDuration(run.durationSec)}, avg ${formatPace(run.avgPaceSecPerKm)}. ` +
+      `${formatDuration(run.durationSec)}${run.sport === "sports" ? "" : `, avg ${formatPace(run.avgPaceSecPerKm)}`}. ` +
       `Review it and tell me how it went. Update my weekly and macro plan if this run changes anything, ` +
       `and if it suggests my goals should change, tell me what you'd recommend.`;
 
