@@ -18,6 +18,8 @@ import { resolveZones } from "@/lib/hr";
 import { effortSessions, effortVerdict, fitnessChange, runGap, splitGaps, weeklyEffort } from "@/lib/fitness";
 import { FitnessChangeBlock, RelativeEffortScore, WeeklyEffort } from "@/components/EffortCards";
 import { RevealOnView } from "@/components/RevealOnView";
+import { MatchedRunsCard } from "@/components/MatchedRunsCard";
+import { matchedRuns } from "@/lib/matchedRuns";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +51,7 @@ export default async function RunDetail({
   const fitChange = self ? fitnessChange(efforts, Date.parse(run.startedAt)) : null;
   const verdict = self ? effortVerdict(self.effort, efforts, self) : null;
   // GAP only when the route actually climbs; on flat runs it just repeats pace.
+  const matches = run.sport === "running" ? matchedRuns(run, runs) : [];
   const hilly = s.elevGainM + s.elevLossM >= 20;
   const gap = hilly ? runGap(s.series) : null;
 
@@ -167,6 +170,14 @@ export default async function RunDetail({
           <h2 className="font-medium mb-3">Route</h2>
           <RouteMap tracks={[trackOf(s.series)]} />
         </Card>
+      )}
+
+      {matches.length > 1 && (
+        <MatchedRunsCard
+          runId={run.id}
+          matches={matches}
+          effortById={new Map(efforts.filter((e) => e.kind === "run").map((e) => [e.id, e.effort]))}
+        />
       )}
 
       {/* Form metrics + effort */}
