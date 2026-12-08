@@ -789,7 +789,7 @@ export function ExerciseTrendChart({
   }
   return (
     <InViewChart height={220}>
-      <LineChart data={points} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+      <LineChart data={points} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis
           dataKey="date"
@@ -1135,6 +1135,57 @@ export function WeeklyEffortChart({
           }}
         />
       </ComposedChart>
+    </InViewChart>
+  );
+}
+
+// ---- Run detail: pace on every matched run, this one highlighted ----
+export type MatchedPoint = { id: number; date: string; pace: number; current: boolean };
+
+export function MatchedRunsChart({ points, avg }: { points: MatchedPoint[]; avg: number }) {
+  const ax = paceAxis(points.map((p) => p.pace));
+  const axisProps = { fontSize: 11, stroke: "#9ca3af", tick: { fill: "#9ca3af" }, tickLine: false, axisLine: false };
+  return (
+    <InViewChart height={200}>
+      <LineChart data={points} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
+        <CartesianGrid stroke={GRID} vertical={false} />
+        <XAxis dataKey="date" {...axisProps} tickFormatter={dayMonthTick} minTickGap={24} padding={{ left: 8, right: 8 }} />
+        <YAxis {...axisProps} reversed domain={ax.domain} ticks={ax.ticks} interval={0} tickFormatter={paceTick} width={44} />
+        <ReferenceLine y={avg} stroke="#9ca3af" strokeDasharray="4 4" label={{ value: "avg", position: "insideTopRight", fontSize: 10, fill: "#9ca3af" }} />
+        <Tooltip
+          cursor={{ stroke: "#d1d5db", strokeDasharray: "3 3" }}
+          content={({ active, payload }) => {
+            const p = active && (payload?.[0]?.payload as MatchedPoint | undefined);
+            if (!p) return null;
+            return (
+              <div className="rounded-[10px] border border-border bg-card text-xs px-2.5 py-2 shadow-sm">
+                <div className="font-medium mb-1">{formatDate(p.date)}{p.current ? " · this run" : ""}</div>
+                <div className="text-muted">
+                  Pace: <span className="text-foreground tabular-nums">{formatPace(p.pace)}</span>
+                </div>
+              </div>
+            );
+          }}
+        />
+        <Line
+          dataKey="pace"
+          stroke={ACCENT}
+          strokeWidth={2}
+          strokeOpacity={0.5}
+          dot={(d: { cx?: number; cy?: number; payload?: MatchedPoint }) => (
+            <circle
+              key={d.payload?.id}
+              cx={d.cx}
+              cy={d.cy}
+              r={d.payload?.current ? 6 : 3.5}
+              fill={d.payload?.current ? RED : ACCENT}
+              stroke="#fff"
+              strokeWidth={1.5}
+            />
+          )}
+          activeDot={{ r: 6 }}
+        />
+      </LineChart>
     </InViewChart>
   );
 }
