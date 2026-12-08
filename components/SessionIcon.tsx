@@ -68,9 +68,11 @@ export function SessionGlyph({
 export function SessionBadge({
   s,
   size = "sm",
+  tooltip = true,
 }: {
   s: Pick<SessionLite, "kind" | "color" | "typeLabel" | "name"> & { type?: string; isRace?: boolean };
   size?: "sm" | "md" | "lg";
+  tooltip?: boolean; // native title tooltip; off where a custom card already shows the name
 }) {
   const box = size === "lg" ? "w-9 h-9" : size === "md" ? "w-7 h-7" : "w-5 h-5";
   const icon = size === "lg" ? "w-5 h-5" : size === "md" ? "w-4 h-4" : "w-3 h-3";
@@ -78,7 +80,7 @@ export function SessionBadge({
     <span
       className={`${box} rounded-full grid place-items-center border-2 bg-card shrink-0`}
       style={{ borderColor: s.color, color: s.color }}
-      title={`${s.typeLabel} · ${s.name}`}
+      title={tooltip ? `${s.typeLabel} · ${s.name}` : undefined}
     >
       <SessionGlyph kind={s.kind} type={s.type} isRace={s.isRace} className={icon} />
     </span>

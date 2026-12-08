@@ -38,7 +38,7 @@ export default async function RunsPage() {
         href: `/runs/${r.id}`,
         meta: `${formatDistance(r.distanceM)} · ${formatDuration(r.durationSec)} · ${formatPace(
           r.avgPaceSecPerKm
-        )}`,
+        )}${r.avgHr ? ` · HR ${Math.round(r.avgHr)}` : ""}`,
         distanceM: r.distanceM,
         paceSecPerKm: r.avgPaceSecPerKm,
       })
