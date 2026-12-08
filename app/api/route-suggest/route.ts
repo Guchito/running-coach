@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 // One round-trip loop of about `lengthM` from `start`, from OpenRouteService.
 async function orsLoop(key: string, start: LatLng, lengthM: number, seed: number) {
   const res = await fetch(
-    "https://api.openrouteservice.org/v2/directions/foot-walking/geojson",
+    "https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson",
     {
       method: "POST",
       headers: { Authorization: key, "Content-Type": "application/json" },
