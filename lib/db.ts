@@ -80,6 +80,7 @@ const SCHEMA = `
   ALTER TABLE users ADD COLUMN IF NOT EXISTS health_sheet_id TEXT;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS home_lat DOUBLE PRECISION;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS home_lng DOUBLE PRECISION;
+  ALTER TABLE users ADD COLUMN IF NOT EXISTS coach_tone TEXT;
 
   CREATE TABLE IF NOT EXISTS health_metrics (
     id              SERIAL PRIMARY KEY,
@@ -572,6 +573,7 @@ function rowToUser(r: Record<string, unknown>): User {
     driveFolderId: (r.drive_folder_id as string) ?? null,
     driveLastSync: r.drive_last_sync ? new Date(r.drive_last_sync as string).toISOString() : null,
     coachModel: (r.coach_model as string) ?? null,
+    coachTone: (r.coach_tone as string) ?? null,
     // Never expose the key itself on the User object (it can be serialized to the
     // client); just whether one is stored, so the UI can show "key set".
     hasAnthropicKey: r.anthropic_api_key_enc != null,
@@ -606,6 +608,11 @@ export async function setHome(userId: number, home: [number, number] | null): Pr
     home?.[0] ?? null,
     home?.[1] ?? null,
   ]);
+  return rowToUser(rows[0]);
+}
+
+export async function setCoachTone(userId: number, tone: string): Promise<User> {
+  const rows = await q(`UPDATE users SET coach_tone = $2 WHERE id = $1 RETURNING *`, [userId, tone]);
   return rowToUser(rows[0]);
 }
 

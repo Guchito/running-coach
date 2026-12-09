@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Markdown } from "@/components/Markdown";
 import { HoldConfirmButton } from "@/components/HoldDeleteButton";
 import { CoachModelPicker } from "@/components/CoachModelPicker";
+import { HeaderSelect } from "@/components/HeaderSelect";
+import { COACH_TONES } from "@/lib/coachDefs";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -19,18 +21,21 @@ export function CoachChat({
   hasGoal,
   hasRuns,
   model: initialModel,
+  tone: initialTone,
   hasAnthropicKey,
   demo,
 }: {
   hasGoal: boolean;
   hasRuns: boolean;
   model: string;
+  tone: string;
   hasAnthropicKey: boolean;
   demo?: boolean;
 }) {
   // The demo can't save a model choice (it would overwrite the owner's), so its
   // pick lives here and rides along with each request instead.
   const [model, setModel] = useState(initialModel);
+  const [tone, setTone] = useState(initialTone);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -61,7 +66,7 @@ export function CoachChat({
           headers: { "Content-Type": "application/json" },
           // The demo account stores nothing server-side, so send the thread back
         // with each turn to keep the conversation going. Ignored otherwise.
-        body: JSON.stringify({ message: trimmed, history: messages, model }),
+        body: JSON.stringify({ message: trimmed, history: messages, model, tone }),
         });
 
         if (!res.ok || !res.body) {
@@ -188,13 +193,28 @@ export function CoachChat({
           <img src="/logo.png" alt="" className="w-9 h-9 rounded-full object-contain bg-accent-soft" />
           <div>
             <h1 className="font-semibold leading-tight">Coach</h1>
-            <div className="mt-0.5">
+            <div className="mt-0.5 flex flex-wrap items-end gap-2">
               <CoachModelPicker
                 initialModel={model}
                 hasAnthropicKey={hasAnthropicKey}
                 demo={demo}
                 onDemoChange={setModel}
               />
+              <HeaderSelect
+                label="Tone"
+                initial={tone}
+                options={COACH_TONES}
+                endpoint="/api/coach-tone"
+                field="tone"
+                ariaLabel="Coach personality"
+                demo={demo}
+                onDemoChange={setTone}
+              />
+              {!demo && (
+                <a href="/settings" className="text-xs text-accent hover:underline whitespace-nowrap py-1">
+                  View more
+                </a>
+              )}
             </div>
           </div>
         </div>

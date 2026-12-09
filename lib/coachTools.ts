@@ -18,7 +18,7 @@ import {
 } from "./db";
 import { buildRunsContext, buildGymContext } from "./coach";
 import { formatDuration, parseRaceTime } from "./parseRun";
-import { lthrZones, defaultZones } from "./hr";
+import { lthrZones, defaultZones, resolveZones } from "./hr";
 import type { HrZone, MacroPlan, WeeklyPlan } from "./types";
 
 // COACH_TOOLS (the tool schemas) now live in the import-free lib/coachDefs.ts —
@@ -222,8 +222,13 @@ export async function executeTool(
       };
     }
     case "get_training_history": {
-      const [runs, gym] = await Promise.all([listRuns(userId), listGymSessions(userId)]);
-      const history = `${buildRunsContext(runs, 14)}\n\n${buildGymContext(gym, 14, true)}`;
+      const [runs, gym, user] = await Promise.all([
+        listRuns(userId),
+        listGymSessions(userId),
+        getUserById(userId),
+      ]);
+      const zones = resolveZones(user?.maxHr ?? null, user?.hrZones ?? null);
+      const history = `${buildRunsContext(runs, 14, zones)}\n\n${buildGymContext(gym, 14, true)}`;
       return { summary: "Reviewed your full training history", data: { history } };
     }
     default:

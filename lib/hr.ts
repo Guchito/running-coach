@@ -54,12 +54,14 @@ export function resolveZones(
   return defaultZones(maxHr ?? DEFAULT_MAX_HR);
 }
 
-// Seconds spent in each zone, from a bpm->seconds histogram.
+// Seconds spent in each zone, from a bpm->seconds histogram, plus the
+// time-weighted average and peak bpm within each zone.
 export function zoneTimes(
   histogram: Record<string, number>,
   zones: HrZone[]
-): { zone: HrZone; seconds: number }[] {
-  const out = zones.map((zone) => ({ zone, seconds: 0 }));
+): { zone: HrZone; seconds: number; avgBpm: number; maxBpm: number }[] {
+  const out = zones.map((zone) => ({ zone, seconds: 0, avgBpm: 0, maxBpm: 0 }));
+  const bpmSecs = zones.map(() => 0);
   for (const [bpmStr, secs] of Object.entries(histogram)) {
     const bpm = Number(bpmStr);
     // Below the first zone's min counts toward Z1; above the last max -> Z5.
@@ -69,6 +71,9 @@ export function zoneTimes(
       else idx = out.length - 1;
     }
     out[idx].seconds += secs;
+    bpmSecs[idx] += bpm * secs;
+    if (secs > 0) out[idx].maxBpm = Math.max(out[idx].maxBpm, bpm);
   }
+  out.forEach((o, i) => (o.avgBpm = o.seconds ? Math.round(bpmSecs[i] / o.seconds) : 0));
   return out;
 }
