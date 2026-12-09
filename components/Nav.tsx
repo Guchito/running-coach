@@ -205,7 +205,7 @@ export function Nav({ email, demo }: { email: string | null; demo?: boolean }) {
 
       <nav
         ref={bottomNavRef}
-        className={`md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-border bg-card flex px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-out ${
+        className={`in-data-kb:hidden md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-border bg-card flex px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-out ${
           barsHidden ? "translate-y-full" : "translate-y-0"
         }`}
       >

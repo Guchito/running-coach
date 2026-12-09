@@ -37,6 +37,7 @@ export function CoachChat({
   const [model, setModel] = useState(initialModel);
   const [tone, setTone] = useState(initialTone);
   const [pickersOpen, setPickersOpen] = useState(false); // mobile only
+  const [kbOpen, setKbOpen] = useState(false); // on-screen keyboard showing
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -149,29 +150,43 @@ export function CoachChat({
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [input]);
 
-  // iOS Safari overlays the keyboard instead of resizing the page, so a
-  // 100vh column gets scrolled up and the composer floats mid-screen with a
-  // dead gap above the keyboard. Track the visual viewport and expose the
-  // keyboard overlap as --kb; the column height and bottom padding subtract
-  // it so the composer hugs the keyboard.
+  // iOS Safari overlays the keyboard instead of resizing the page, so a 100vh
+  // column gets scrolled up and the composer floats over a dead gap. Track the
+  // visual viewport so the composer hugs the keyboard.
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
+    const root = document.documentElement;
+    // Size the column to what's actually visible (--vvh) rather than 100dvh
+    // minus a computed keyboard height — iOS versions disagree on whether the
+    // keyboard shrinks innerHeight, which left a gap above it. The keyboard is
+    // "open" when the visible height drops well below the tallest seen.
+    // ponytail: rotating with the keyboard open can misjudge once; maxH resets on rotate.
+    let maxH = 0;
+    let wasOpen = false;
     const update = () => {
-      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      document.documentElement.style.setProperty("--kb", `${Math.round(kb)}px`);
-      if (kb > 0) {
+      maxH = Math.max(maxH, vv.height);
+      const open = vv.height < maxH - 120;
+      root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      root.toggleAttribute("data-kb", open); // hides the bottom nav (in-data-kb: in Nav)
+      setKbOpen(open);
+      if (open && !wasOpen) {
+        // Pin the page once as the keyboard opens. Only on resize, never on
+        // scroll: fighting iOS's own scrolling is what made it stutter.
         window.scrollTo(0, 0);
         scrollToBottom();
       }
+      wasOpen = open;
     };
+    const onRotate = () => (maxH = 0);
     update();
     vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
+    window.addEventListener("orientationchange", onRotate);
     return () => {
       vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
-      document.documentElement.style.removeProperty("--kb");
+      window.removeEventListener("orientationchange", onRotate);
+      root.style.removeProperty("--vvh");
+      root.removeAttribute("data-kb");
     };
   }, [scrollToBottom]);
 
@@ -186,7 +201,9 @@ export function CoachChat({
   const empty = messages.length === 0;
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-var(--kb,0px))] md:h-[calc(100vh-1rem)] max-w-3xl mx-auto px-4 md:px-6 pt-[calc(4rem+env(safe-area-inset-top))] md:pt-4 pb-[max(0.5rem,calc(var(--nav-h,5rem)+0.5rem-var(--kb,0px)))] md:pb-4">
+    <div className={`flex flex-col h-(--vvh,100dvh) md:h-[calc(100vh-1rem)] max-w-3xl mx-auto px-4 md:px-6 pt-[calc(4rem+env(safe-area-inset-top))] md:pt-4 ${
+        kbOpen ? "pb-2" : "pb-[calc(var(--nav-h,5rem)+0.5rem)]"
+      } md:pb-4`}>
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
@@ -264,7 +281,7 @@ export function CoachChat({
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overflow-x-hidden py-4 space-y-4">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain overflow-x-hidden py-4 space-y-4">
         {empty && loaded && (
           <div className="text-center mt-10 animate-in">
             {/* eslint-disable-next-line @next/next/no-img-element */}
