@@ -10,12 +10,12 @@ export function CoachModelPicker({
   initialModel,
   hasAnthropicKey,
   demo,
-  onDemoChange,
+  onChange,
 }: {
   initialModel: string;
   hasAnthropicKey: boolean;
   demo?: boolean;
-  onDemoChange?: (model: string) => void;
+  onChange?: (model: string) => void;
 }) {
   // Hide Claude (paid) models unless a key is set — and always from the demo,
   // which would otherwise spend the owner's Anthropic credits.
@@ -37,7 +37,7 @@ export function CoachModelPicker({
       field="model"
       ariaLabel="Coach model"
       demo={demo}
-      onDemoChange={onDemoChange}
+      onChange={onChange}
     />
   );
 }

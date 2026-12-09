@@ -6,7 +6,7 @@ import { Markdown } from "@/components/Markdown";
 import { HoldConfirmButton } from "@/components/HoldDeleteButton";
 import { CoachModelPicker } from "@/components/CoachModelPicker";
 import { HeaderSelect } from "@/components/HeaderSelect";
-import { COACH_TONES } from "@/lib/coachDefs";
+import { COACH_MODELS, COACH_TONES } from "@/lib/coachDefs";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -32,10 +32,11 @@ export function CoachChat({
   hasAnthropicKey: boolean;
   demo?: boolean;
 }) {
-  // The demo can't save a model choice (it would overwrite the owner's), so its
-  // pick lives here and rides along with each request instead.
+  // Current model/tone, mirrored from the pickers: the mobile summary line shows
+  // them, and the demo (which can't save) sends them with each request.
   const [model, setModel] = useState(initialModel);
   const [tone, setTone] = useState(initialTone);
+  const [pickersOpen, setPickersOpen] = useState(false); // mobile only
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -106,7 +107,7 @@ export function CoachChat({
         scrollToBottom();
       }
     },
-    [sending, scrollToBottom, router]
+    [sending, scrollToBottom, router, messages, model, tone]
   );
 
   // Load history, then auto-send any ?ask= prompt once.
@@ -185,20 +186,52 @@ export function CoachChat({
   const empty = messages.length === 0;
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-var(--kb,0px))] md:h-[calc(100vh-1rem)] max-w-3xl mx-auto px-4 md:px-6 pt-[calc(4rem+env(safe-area-inset-top))] md:pt-4 pb-[max(0.5rem,calc(5rem+env(safe-area-inset-bottom)-var(--kb,0px)))] md:pb-4">
+    <div className="flex flex-col h-[calc(100dvh-var(--kb,0px))] md:h-[calc(100vh-1rem)] max-w-3xl mx-auto px-4 md:px-6 pt-[calc(4rem+env(safe-area-inset-top))] md:pt-4 pb-[max(0.5rem,calc(var(--nav-h,5rem)+0.5rem-var(--kb,0px)))] md:pb-4">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" className="w-9 h-9 rounded-full object-contain bg-accent-soft" />
-          <div>
+          <div className="min-w-0">
+            {/* Title row wraps: closed, the summary button takes its own line
+                (basis-full); open, it's just an arrow beside the title. */}
+            <div className="flex flex-wrap items-center gap-x-1">
             <h1 className="font-semibold leading-tight">Coach</h1>
-            <div className="mt-0.5 flex flex-wrap items-end gap-2">
+            {/* Mobile: one "model · tone ⌄" line that expands into the pickers. */}
+            <button
+              type="button"
+              onClick={() => setPickersOpen((o) => !o)}
+              aria-expanded={pickersOpen}
+              className={`md:hidden flex items-center gap-1 max-w-full text-xs text-muted ${
+                pickersOpen ? "" : "basis-full mt-0.5"
+              }`}
+            >
+              {/* Open: the dropdowns show the same info, so only the arrow stays (to close). */}
+              {pickersOpen ? (
+                <span className="sr-only">Hide model and tone</span>
+              ) : (
+                <span className="truncate">
+                  {COACH_MODELS.find((m) => m.id === model)?.label ?? model} ·{" "}
+                  {COACH_TONES.find((t) => t.id === tone)?.label ?? tone}
+                </span>
+              )}
+              <svg
+                className={`shrink-0 w-3.5 h-3.5 transition-transform duration-200 ${pickersOpen ? "rotate-180" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            </div>
+            <div className={`${pickersOpen ? "flex" : "hidden"} md:flex mt-1.5 md:mt-0.5 flex-wrap items-end gap-2`}>
               <CoachModelPicker
                 initialModel={model}
                 hasAnthropicKey={hasAnthropicKey}
                 demo={demo}
-                onDemoChange={setModel}
+                onChange={setModel}
               />
               <HeaderSelect
                 label="Tone"
@@ -208,7 +241,7 @@ export function CoachChat({
                 field="tone"
                 ariaLabel="Coach personality"
                 demo={demo}
-                onDemoChange={setTone}
+                onChange={setTone}
               />
               {!demo && (
                 <a href="/settings" className="text-xs text-accent hover:underline whitespace-nowrap py-1">

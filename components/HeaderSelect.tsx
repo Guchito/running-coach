@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 // Compact dropdown for the Coach page header that saves on change (PUT
 // `{ [field]: value }` to `endpoint`, revert on failure). The demo can't save
-// (it would overwrite the owner's setting), so its pick goes to onDemoChange
+// (it would overwrite the owner's setting), so its pick only goes to onChange
 // and rides along with each chat request instead.
 export function HeaderSelect({
   label,
@@ -15,7 +15,7 @@ export function HeaderSelect({
   field,
   ariaLabel,
   demo,
-  onDemoChange,
+  onChange,
 }: {
   label: string; // small title above the select
   initial: string;
@@ -24,7 +24,7 @@ export function HeaderSelect({
   field: string;
   ariaLabel: string;
   demo?: boolean;
-  onDemoChange?: (value: string) => void;
+  onChange?: (value: string) => void; // every change (incl. a failed save's revert)
 }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
@@ -34,10 +34,8 @@ export function HeaderSelect({
   async function change(next: string) {
     const prev = value;
     setValue(next);
-    if (demo) {
-      onDemoChange?.(next);
-      return;
-    }
+    onChange?.(next);
+    if (demo) return;
     setBusy(true);
     setError(false);
     const res = await fetch(endpoint, {
@@ -48,6 +46,7 @@ export function HeaderSelect({
     if (res?.ok) router.refresh();
     else {
       setValue(prev);
+      onChange?.(prev);
       setError(true);
     }
     setBusy(false);
