@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
   {
@@ -84,11 +84,28 @@ export function Nav({ email, demo }: { email: string | null; demo?: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [youOpen]);
 
+  // Publish the bottom bar's real height as --nav-h so full-height pages (the
+  // coach chat) reserve exactly that much — it varies with the safe area.
+  const bottomNavRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bottomNavRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() =>
+      document.documentElement.style.setProperty("--nav-h", `${el.offsetHeight}px`)
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     let lastY = window.scrollY;
     function onScroll() {
       const y = window.scrollY;
-      if (y < 12)
+      // The coach page never scrolls as a whole (its messages scroll inside),
+      // but iOS nudges the window when the keyboard opens; hiding the bars
+      // there would leave the composer floating over an empty strip.
+      if (window.location.pathname === "/coach") setBarsHidden(false);
+      else if (y < 12)
         setBarsHidden(false); // always visible near the top
       else if (y > lastY + 5)
         setBarsHidden(true); // scrolling down
@@ -187,6 +204,7 @@ export function Nav({ email, demo }: { email: string | null; demo?: boolean }) {
       )}
 
       <nav
+        ref={bottomNavRef}
         className={`md:hidden fixed bottom-0 inset-x-0 z-20 border-t border-border bg-card flex px-1 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-out ${
           barsHidden ? "translate-y-full" : "translate-y-0"
         }`}
