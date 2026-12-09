@@ -15,6 +15,7 @@ import {
 } from "@/lib/db";
 import { resolveCoachModel, demoModel, SYSTEM_PROMPT, buildContextBlock, providerFor } from "@/lib/coach";
 import { executeTool } from "@/lib/coachTools";
+import { coachTonePrompt } from "@/lib/coachDefs";
 import { resolveProvider, type ProviderMessage } from "@/lib/providers";
 import { getCurrentUserId, isDemoSession, unauthorized } from "@/lib/auth";
 
@@ -133,7 +134,9 @@ export async function POST(req: NextRequest) {
         // so the coach is NOT asked to rename during analysis — that avoids weak
         // models faking the rename and avoids double-renaming. The rename_run tool
         // stays available for explicit user requests ("rename run #3").
-        const system = `${SYSTEM_PROMPT}\n\n---\nCURRENT CONTEXT (refreshed each message):\n${context}`;
+        // Demo picks ride along per request (it can't save); unknown ids → no tone.
+        const tone = coachTonePrompt(demo ? body.tone : user?.coachTone);
+        const system = `${SYSTEM_PROMPT}${tone ? `\n\n${tone}` : ""}\n\n---\nCURRENT CONTEXT (refreshed each message):\n${context}`;
         const provider = resolveProvider(model, claudeKey, nvidiaKey);
         const convo = cached ? messages : messages.slice(-12);
         const maxTurns = cached ? 6 : 4;

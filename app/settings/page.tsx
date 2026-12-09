@@ -3,6 +3,7 @@ import { PageShell } from "@/components/ui";
 import { DriveSettings } from "@/components/DriveSettings";
 import { GarminSettings } from "@/components/GarminSettings";
 import { CoachModelForm } from "@/components/CoachModelForm";
+import { CoachToneForm } from "@/components/CoachToneForm";
 import { AnthropicKeyForm } from "@/components/AnthropicKeyForm";
 import { NvidiaKeyForm } from "@/components/NvidiaKeyForm";
 import { AutoNameRunsToggle } from "@/components/AutoNameRunsToggle";
@@ -35,6 +36,9 @@ export default async function SettingsPage() {
         initial={resolveCoachModel(user?.coachModel)}
         hasAnthropicKey={user?.hasAnthropicKey ?? false}
       />
+
+      <h2 className="font-medium mb-3 mt-8">Coach personality</h2>
+      <CoachToneForm initial={user?.coachTone ?? "supportive"} />
 
       <h2 className="font-medium mb-3 mt-8">Run naming</h2>
       <AutoNameRunsToggle initial={user?.autoNameRuns ?? false} />

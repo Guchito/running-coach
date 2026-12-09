@@ -22,6 +22,7 @@ export default async function CoachPage() {
       hasGoal={hasGoal}
       hasRuns={runs.length > 0}
       model={demo ? COACH_MODEL : resolveCoachModel(user?.coachModel)}
+      tone={demo ? "supportive" : user?.coachTone ?? "supportive"}
       hasAnthropicKey={!demo && (user?.hasAnthropicKey ?? false)}
       demo={demo}
     />

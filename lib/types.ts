@@ -186,6 +186,7 @@ export type User = {
   driveFolderId: string | null;
   driveLastSync: string | null;
   coachModel: string | null;  // chosen Claude model for the coach; null = use the default
+  coachTone: string | null;   // coach personality (see COACH_TONES); null = supportive
   hasAnthropicKey: boolean;   // whether the runner has stored their own Anthropic API key
   hasNvidiaKey: boolean;      // whether the runner has stored their own NVIDIA API key
   lthrTestIntervalWeeks: number | null; // re-test cadence; null = no schedule

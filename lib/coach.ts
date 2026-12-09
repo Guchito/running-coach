@@ -1,6 +1,6 @@
 import type { RunRow, Goal, Plan, HrZone, GymSession, HealthMetric } from "./types";
 import { formatPace, formatDuration, formatDistance } from "./parseRun";
-import { resolveZones } from "./hr";
+import { resolveZones, zoneTimes } from "./hr";
 import { gymTypeLabel } from "./gym";
 import { topSet, exercisesVolumeKg } from "./parseStrong";
 import { formatHold, setsSummary } from "./gymProgress";
@@ -143,8 +143,24 @@ const indoorTag = (r: RunRow) =>
 
 // Compact, model-friendly summary of run history. Most recent first.
 // Full per-run detail (HR, cadence, elevation, intervals, km splits).
-function runDetail(r: RunRow, opts: { tag?: string; intervals?: boolean } = {}): string {
+function runDetail(
+  r: RunRow,
+  opts: { tag?: string; intervals?: boolean; zones?: HrZone[] } = {}
+): string {
   const s = r.summary;
+  // Time in each HR zone with the avg/peak bpm inside it, e.g.
+  // "Z2 31:05 (avg 140, peak 151), Z3 4:50 (avg 153, peak 155)" — the bpm shows
+  // how FAR over a ceiling they went, not just how long (empty zones dropped).
+  const zoneLine =
+    opts.zones && s.hrHistogram && Object.keys(s.hrHistogram).length
+      ? zoneTimes(s.hrHistogram, opts.zones)
+          .filter((t) => t.seconds >= 1)
+          .map(
+            (t) =>
+              `${t.zone.name.split(" ")[0]} ${formatDuration(t.seconds)} (avg ${t.avgBpm}, peak ${t.maxBpm})`
+          )
+          .join(", ")
+      : "";
   // pace/HR/spm per km — ~4 extra tokens per km over pace alone.
   const splits = s.splits
     .map(
@@ -179,6 +195,7 @@ function runDetail(r: RunRow, opts: { tag?: string; intervals?: boolean } = {}):
     `, elev +${Math.round(r.elevGainM)}m`,
     s.avgVoMm ? `, VO ${s.avgVoMm.toFixed(0)}mm, GCT ${s.avgGctMs?.toFixed(0)}ms` : "",
     lapLine,
+    zoneLine ? `\n    time in HR zone: ${zoneLine}` : "",
     splits ? `\n    km splits (pace/HR/spm): ${splits}` : "",
   ].join("");
 }
@@ -192,13 +209,13 @@ function runOneLine(r: RunRow): string {
 
 // FULL detailed history — only loaded on demand via the get_training_history
 // tool, so most messages don't pay to re-read it.
-export function buildRunsContext(runs: RunRow[], limit = 14): string {
+export function buildRunsContext(runs: RunRow[], limit = 14, zones?: HrZone[]): string {
   if (runs.length === 0) {
     return "RUN HISTORY: (no runs uploaded yet.)";
   }
   const recent = runs.slice(0, limit);
   const lines = recent.map((r, i) =>
-    runDetail(r, { tag: i === 0 ? " [MOST RECENT]" : "", intervals: i === 0 || i === 1 })
+    runDetail(r, { tag: i === 0 ? " [MOST RECENT]" : "", intervals: i === 0 || i === 1, zones })
   );
   const totalKm = runs.reduce((a, r) => a + r.distanceM, 0) / 1000;
   const header = `RUN HISTORY (${runs.length} runs, ${totalKm.toFixed(1)} km total). Showing latest ${recent.length}:`;
@@ -208,7 +225,12 @@ export function buildRunsContext(runs: RunRow[], limit = 14): string {
 // LEAN default: full detail for the most recent run (the one they likely want
 // to discuss) + one-liners for a few prior runs. The coach calls
 // get_training_history when it needs the deeper history (e.g. to build a plan).
-export function buildRecentRunsContext(runs: RunRow[], recentDetail = 1, summarized = 5): string {
+export function buildRecentRunsContext(
+  runs: RunRow[],
+  recentDetail = 1,
+  summarized = 5,
+  zones?: HrZone[]
+): string {
   if (runs.length === 0) {
     return "RUN HISTORY: (no runs uploaded yet.)";
   }
@@ -223,6 +245,7 @@ export function buildRecentRunsContext(runs: RunRow[], recentDetail = 1, summari
       runDetail(r, {
         tag: (i === 0 ? " [MOST RECENT]" : "") + (r === lastUpload ? " [LATEST UPLOAD]" : ""),
         intervals: true,
+        zones,
       })
     );
   const rest = runs
@@ -418,7 +441,7 @@ export function buildContextBlock(opts: {
     buildLoadContext(opts.runs),
     buildRecordsContext(opts.runs),
     "",
-    buildRecentRunsContext(opts.runs, 1, opts.lean ? 3 : 5),
+    buildRecentRunsContext(opts.runs, 1, opts.lean ? 3 : 5, zones),
     "",
     buildGymContext(gym, opts.lean ? 3 : 5),
   ]
