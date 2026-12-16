@@ -270,7 +270,7 @@ function RecentRunsCard({ runs }: { runs: RunRow[] }) {
       {/* The list is absolutely positioned on desktop so its 40 rows add
           nothing to the column's height — the main column sets the height,
           and the list fills what's left. */}
-      <div className="lg:relative lg:flex-1 lg:min-h-[12rem]">
+      <div className="lg:relative lg:flex-1 lg:min-h-48">
       <FitRows className="divide-y divide-border lg:absolute lg:inset-0 lg:overflow-hidden max-lg:[&>*:nth-child(n+6)]:hidden">
         {runs.slice(0, 40).map((r) => (
           <Link
