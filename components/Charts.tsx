@@ -505,7 +505,6 @@ export function LapsChart({ laps }: { laps: LapSplit[] }) {
 
 // ---- Dashboard: pace & distance trends across runs ----
 type TrendPoint = { date: string; km: number; paceSecPerKm: number };
-type TrendRow = TrendPoint & { paceAvg: number; kmAvg: number };
 
 // Day-month tick for the trend X axes (data key is a YYYY-MM-DD string).
 function dayMonthTick(d: string): string {
@@ -514,22 +513,17 @@ function dayMonthTick(d: string): string {
   return `${Number(day)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(m) - 1] ?? m}`;
 }
 
-// Range chips for the trend charts. Longer ranges average over a longer
-// window, so the line shows the season's direction rather than week-to-week noise.
+// Range chips for the trend charts.
 const TREND_RANGES = [
-  { label: "1M", months: 1, avgDays: 7, avgLabel: "7-day" },
-  { label: "3M", months: 3, avgDays: 14, avgLabel: "2-week" },
-  { label: "6M", months: 6, avgDays: 30, avgLabel: "30-day" },
-  { label: "12M", months: 12, avgDays: 60, avgLabel: "60-day" },
-  { label: "All", months: 0, avgDays: 90, avgLabel: "90-day" },
+  { label: "1M", months: 1 },
+  { label: "3M", months: 3 },
+  { label: "6M", months: 6 },
+  { label: "12M", months: 12 },
+  { label: "All", months: 0 },
 ];
-
-const DAY_MS = 86400000;
 
 function useTrendRange(trend: TrendPoint[]) {
   const [months, setMonths] = useState(3);
-  const [showAvg, setShowAvg] = useState(false);
-  const range = TREND_RANGES.find((r) => r.months === months)!;
   const from = new Date();
   from.setMonth(from.getMonth() - months);
   const cutoff = months ? from.toISOString().slice(0, 10) : "";
@@ -549,47 +543,20 @@ function useTrendRange(trend: TrendPoint[]) {
           {r.label}
         </button>
       ))}
-      <button
-        onClick={() => setShowAvg((v) => !v)}
-        aria-pressed={showAvg}
-        title={`${range.avgLabel} rolling average`}
-        className={`ml-auto rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-          showAvg ? "border-ink text-foreground" : "border-border text-muted hover:bg-black/4"
-        }`}
-      >
-        Trend
-      </button>
     </div>
   );
-  // Each point averages the runs in the `avgDays` before it, over the full
-  // history, so the first runs in the range still have their lead-in.
-  // ponytail: O(n²) window scan, fine for a few thousand runs.
-  const rows: TrendRow[] = trend.map((t) => {
-    const end = Date.parse(t.date);
-    const w = trend.filter((p) => {
-      const d = Date.parse(p.date);
-      return d <= end && d > end - range.avgDays * DAY_MS;
-    });
-    const mean = (f: (p: TrendPoint) => number) => w.reduce((a, p) => a + f(p), 0) / w.length;
-    return { ...t, paceAvg: Math.round(mean((p) => p.paceSecPerKm)), kmAvg: +mean((p) => p.km).toFixed(2) };
-  });
-  return [chips, rows.filter((t) => t.date >= cutoff), showAvg] as const;
+  return [chips, trend.filter((t) => t.date >= cutoff)] as const;
 }
 
-// Shared tooltip: the run's pace and distance, plus the trend value of
-// whichever metric the chart plots. `active`/`payload`/`label` come from Recharts.
+// Shared tooltip: the run's pace and distance. `active`/`payload`/`label` come from Recharts.
 function TrendTooltip({
   active,
   payload,
   label,
-  metric,
-  showAvg,
 }: {
   active?: boolean;
-  payload?: { payload: TrendRow }[];
+  payload?: { payload: TrendPoint }[];
   label?: string;
-  metric: "pace" | "km";
-  showAvg: boolean;
 }) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
@@ -602,17 +569,11 @@ function TrendTooltip({
       <div className="text-muted">
         Distance: <span className="text-foreground tabular-nums">{p.km.toFixed(2)} km</span>
       </div>
-      {showAvg && <div className="text-muted mt-1 pt-1 border-t border-border">
-        Trend:{" "}
-        <span className="text-foreground tabular-nums">
-          {metric === "pace" ? formatPace(p.paceAvg) : `${p.kmAvg.toFixed(2)} km`}
-        </span>
-      </div>}
     </div>
   );
 }
 
-// Runs as the main line over a soft fill; optional rolling average as a light dashed line.
+// Runs as the main line over a soft fill.
 function TrendChart({
   all,
   metric,
@@ -624,7 +585,7 @@ function TrendChart({
   color: string;
   empty: string;
 }) {
-  const [chips, trend, showAvg] = useTrendRange(all);
+  const [chips, trend] = useTrendRange(all);
   if (trend.length < 2) {
     return (
       <>
@@ -676,7 +637,7 @@ function TrendChart({
             />
           )}
           <Tooltip
-            content={<TrendTooltip metric={metric} showAvg={showAvg} />}
+            content={<TrendTooltip />}
             cursor={{ stroke: "#d1d5db", strokeDasharray: "3 3" }}
           />
           {/* Pace axis is reversed, so fill toward the slow (bottom) edge. */}
@@ -691,18 +652,6 @@ function TrendChart({
             dot={{ r: 3, fill: color, stroke: "#fff", strokeWidth: 1.5 }}
             activeDot={{ r: 5, fill: color, stroke: "#fff", strokeWidth: 2 }}
           />
-          {showAvg && (
-            <Line
-              type="basis"
-              dataKey={pace ? "paceAvg" : "kmAvg"}
-              stroke={color}
-              strokeOpacity={0.45}
-              strokeWidth={2}
-              strokeDasharray="5 4"
-              dot={false}
-              activeDot={false}
-            />
-          )}
         </ComposedChart>
       </InViewChart>
     </>
