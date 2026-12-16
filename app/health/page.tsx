@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { listHealthMetrics } from "@/lib/db";
+import { listHealthMetrics, latestSyncedHealthDate } from "@/lib/db";
+import { HealthStaleNotice } from "@/components/HealthStaleNotice";
 import { PageShell, Card, EmptyState, Button } from "@/components/ui";
 import { HealthCard } from "@/components/HealthCard";
 import { HealthCharts } from "@/components/HealthCharts";
@@ -13,7 +14,10 @@ export const dynamic = "force-dynamic";
 // Reached from the dashboard's Health card.
 export default async function HealthPage() {
   const userId = await requireUserId();
-  const metrics = await listHealthMetrics(userId, 1000);
+  const [metrics, latestSynced] = await Promise.all([
+    listHealthMetrics(userId, 1000),
+    latestSyncedHealthDate(userId),
+  ]);
 
   if (!metrics.length) {
     return (
@@ -37,6 +41,9 @@ export default async function HealthPage() {
         </Link>
       }
     >
+      <div className="mb-2 md:mb-4">
+        <HealthStaleNotice latest={latestSynced} />
+      </div>
       <div className="mb-2 md:mb-6">
         <HealthCard metrics={metrics} title="Latest" />
       </div>

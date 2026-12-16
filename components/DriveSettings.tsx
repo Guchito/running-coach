@@ -20,7 +20,7 @@ type SyncResult = {
   imported: { id: number; name: string; kind: "run" | "gym" }[];
   skipped: number;
   errors: { file: string; error: string }[];
-  health?: { daysUpdated: number; error?: string };
+  health?: { daysUpdated: number; error?: string; switchedTo?: { id: string; name: string } };
   error?: string;
 };
 
@@ -98,6 +98,10 @@ export function DriveSettings({ initial }: { initial: Config }) {
       }
       setResult(d);
       setLastSync(new Date().toISOString());
+      if (d.health?.switchedTo) {
+        setSheet(d.health.switchedTo.id);
+        setSavedSheet(d.health.switchedTo.id);
+      }
       if (d.imported?.length) router.refresh();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Sync failed.");
@@ -176,7 +180,9 @@ export function DriveSettings({ initial }: { initial: Config }) {
         <p className="text-sm text-muted mb-2">
           To sync daily health data (resting HR, HRV, sleep, weight…), share your
           HealthFit &ldquo;Health Metrics&rdquo; Google Sheet with the same service
-          account and paste its link.
+          account and paste its link. When HealthFit starts a new version
+          (&ldquo;_v8&rdquo;), sync switches to it automatically if the folder holding
+          the sheets is shared with the service account too.
         </p>
         <div className="flex items-center gap-2">
           <input
@@ -251,6 +257,7 @@ export function DriveSettings({ initial }: { initial: Config }) {
               <div className="text-muted mt-2">
                 Health metrics: {result.health.daysUpdated} day
                 {result.health.daysUpdated === 1 ? "" : "s"} updated.
+                {result.health.switchedTo && ` Switched to newer sheet “${result.health.switchedTo.name}”.`}
               </div>
             ))}
         </div>

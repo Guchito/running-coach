@@ -1,4 +1,5 @@
-import { getUserById, listRuns } from "@/lib/db";
+import { getUserById, listRuns, latestSyncedHealthDate } from "@/lib/db";
+import { HealthStaleNotice } from "@/components/HealthStaleNotice";
 import { PageShell } from "@/components/ui";
 import { DriveSettings } from "@/components/DriveSettings";
 import { GarminSettings } from "@/components/GarminSettings";
@@ -23,7 +24,11 @@ export default async function SettingsPage() {
   const userId = await requireUserId();
   // Settings holds the owner's API keys and integrations — not the demo's to see.
   if (await isDemoSession()) redirect("/");
-  const [user, runs] = await Promise.all([getUserById(userId), listRuns(userId)]);
+  const [user, runs, latestHealth] = await Promise.all([
+    getUserById(userId),
+    listRuns(userId),
+    latestSyncedHealthDate(userId),
+  ]);
   const usualStart = homeStart(runs.map((r) => trackOf(r.summary.series)).filter((t) => t.length > 1));
 
   return (
@@ -63,6 +68,11 @@ export default async function SettingsPage() {
         </div>
         <div>
           <h2 className="font-medium mb-3">Google Drive auto-import</h2>
+          {user?.healthSheetId && (
+            <div className="mb-3">
+              <HealthStaleNotice latest={latestHealth} linkSettings={false} />
+            </div>
+          )}
           <DriveSettings
             initial={{
               configured: isDriveConfigured(),

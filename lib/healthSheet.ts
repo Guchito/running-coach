@@ -200,6 +200,42 @@ async function tabValues(sheetId: string, title: string, token: string): Promise
   return data.values ?? [];
 }
 
+// HealthFit periodically rolls over to a new spreadsheet ("Health Metrics_v7"
+// → "_v8") and stops writing the old one. Find the highest-numbered sibling of
+// the linked sheet that the service account can see (it sees v8 only if the
+// folder holding the sheets is shared with it). Returns null if none is newer.
+export function sheetVersion(name: string): { base: string; v: number } {
+  const m = name.trim().match(/^(.*?)[\s_-]*v(\d+)$/i);
+  return m ? { base: m[1], v: Number(m[2]) } : { base: name.trim(), v: 0 };
+}
+
+export async function findNewerSheet(sheetId: string): Promise<{ id: string; name: string } | null> {
+  const token = await accessToken();
+  const H = { headers: { Authorization: `Bearer ${token}` } };
+  const cur = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${sheetId}?fields=name&supportsAllDrives=true`,
+    H
+  );
+  if (!cur.ok) return null;
+  const { base, v } = sheetVersion(((await cur.json()) as { name: string }).name);
+  if (!base) return null;
+  const q = encodeURIComponent(
+    `mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and name contains '${base.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`
+  );
+  const res = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`,
+    H
+  );
+  if (!res.ok) return null;
+  const files = ((await res.json()) as { files?: { id: string; name: string }[] }).files ?? [];
+  let best: { id: string; name: string; v: number } | null = null;
+  for (const f of files) {
+    const s = sheetVersion(f.name);
+    if (s.base === base && s.v > v && (!best || s.v > best.v)) best = { ...f, v: s.v };
+  }
+  return best && { id: best.id, name: best.name };
+}
+
 export type HealthSyncResult = {
   daysUpdated: number;
   tabs: string[]; // tabs actually imported

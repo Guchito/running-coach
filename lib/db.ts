@@ -855,6 +855,17 @@ export async function listHealthMetrics(userId: number, limit = 60): Promise<Hea
   return rows.map(rowToHealthMetric);
 }
 
+// Newest day carrying sheet-synced data. Steps/active energy only come from
+// the HealthFit sheet, so manual logs (RHR, weight) can't mask a stalled sync.
+export async function latestSyncedHealthDate(userId: number): Promise<string | null> {
+  const rows = await q(
+    `SELECT max(date)::text AS d FROM health_metrics
+      WHERE user_id = $1 AND (steps IS NOT NULL OR active_kcal IS NOT NULL)`,
+    [userId]
+  );
+  return (rows[0]?.d as string | null) ?? null;
+}
+
 // Manual daily log from the Profile page. Unlike the sheet sync, provided
 // values OVERWRITE what's stored (the runner is correcting or adding a
 // reading); fields left null keep their synced data.

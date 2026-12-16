@@ -11,6 +11,7 @@ import {
   findGymSessionAwaitingWatchData,
   mergeWatchDataIntoGymSession,
   touchDriveSync,
+  setHealthSheet,
 } from "./db";
 import { parseActivityFile, runNameFromFile, gymNameFromFile } from "./ingest";
 import { guessGymType } from "./gym";
@@ -129,7 +130,7 @@ export type SyncResult = {
   skipped: number;
   errors: { file: string; error: string }[];
   // Health Metrics sheet sync (when the runner has linked one).
-  health?: { daysUpdated: number; error?: string };
+  health?: { daysUpdated: number; error?: string; switchedTo?: { id: string; name: string } };
   error?: string;
 };
 
@@ -251,9 +252,15 @@ async function syncHealth(
 ): Promise<SyncResult["health"]> {
   if (!user.healthSheetId) return undefined;
   try {
-    const { syncHealthSheet } = await import("./healthSheet");
+    const { syncHealthSheet, findNewerSheet } = await import("./healthSheet");
     const res = await syncHealthSheet(user.id, user.healthSheetId, full ? Infinity : 14);
-    return { daysUpdated: res.daysUpdated };
+    // HealthFit rolled over to a new versioned sheet? Old one's tail is synced
+    // above; switch the link and backfill the new one in full.
+    const newer = await findNewerSheet(user.healthSheetId).catch(() => null);
+    if (!newer) return { daysUpdated: res.daysUpdated };
+    await setHealthSheet(user.id, newer.id);
+    const res2 = await syncHealthSheet(user.id, newer.id, Infinity);
+    return { daysUpdated: res.daysUpdated + res2.daysUpdated, switchedTo: newer };
   } catch (e) {
     return { daysUpdated: 0, error: e instanceof Error ? e.message : "Health sync failed." };
   }
