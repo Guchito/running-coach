@@ -133,7 +133,7 @@ export default async function PlanPage() {
                   days={plan.weekly.days}
                   doneDays={(adherence?.items ?? [])
                     .filter((it) => it.done)
-                    .map((it) => it.day)}
+                    .map((it) => `${it.day}:${it.type}`)}
                 />
               </Card>
             )}

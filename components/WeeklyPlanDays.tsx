@@ -26,14 +26,14 @@ const DAY_TYPE_COLOR: Record<string, string> = {
 
 const DAYS_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-function DayHeader({ d, done }: { d: PlanDay; done: boolean }) {
+function DayHeader({ d, done, showDay = true }: { d: PlanDay; done: boolean; showDay?: boolean }) {
   return (
     // min-w-0 all the way down: iOS Safari sizes grid tracks to a nowrap
     // (truncate) title's full width unless every level can shrink — Chrome
     // forgives this, WebKit doesn't, and the whole page overflows sideways.
     <div className="min-w-0">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold w-8 shrink-0 text-muted">{d.day}</span>
+        {showDay && <span className="text-xs font-semibold w-8 shrink-0 text-muted">{d.day}</span>}
         <span className="font-medium truncate min-w-0">{d.title}</span>
         {done && (
           <span className="text-good text-sm shrink-0" title="Completed">
@@ -144,98 +144,159 @@ function DayRoute({ km }: { km: number }) {
   );
 }
 
+// The coach often writes run + gym as ONE entry ("Easy 4km + Pull", type
+// easy, with exercises). Show it as two sessions: the run, then the lifting.
+function splitCombined(d: PlanDay): PlanDay[] {
+  if (!d.exercises?.length || d.type === "strength") return [d];
+  const [runTitle, gymTitle] = d.title.split(/\s+\+\s+/, 2);
+  return [
+    { ...d, title: gymTitle ? runTitle : d.title, exercises: null },
+    {
+      ...d,
+      type: "strength",
+      title: (gymTitle ?? "Strength").replace(/\s*\(strength\)\s*$/i, ""),
+      detail: "",
+      distanceKm: null,
+    },
+  ];
+}
+
 export function WeeklyPlanDays({
   days,
   doneDays,
 }: {
   days: PlanDay[];
-  doneDays: string[]; // day labels ("Mon"…) marked completed by adherence
+  doneDays: string[]; // "Mon:easy"-style day:type keys marked completed by adherence
 }) {
-  const [openDay, setOpenDay] = useState<string | null>(null);
+  // Keyed "Mon-0", "Mon-1": a day can hold two sessions (e.g. run + gym).
+  const [openKey, setOpenKey] = useState<string | null>(null);
   const done = new Set(doneDays);
-  const sorted = [...days].sort(
+  // Stable sort keeps the coach's within-day order (usually AM before PM).
+  const sorted = days.flatMap(splitCombined).sort(
     (a, b) => DAYS_ORDER.indexOf(a.day) - DAYS_ORDER.indexOf(b.day)
   );
+  const groups: PlanDay[][] = [];
+  for (const d of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && last[0].day === d.day) last.push(d);
+    else groups.push([d]);
+  }
+
+  function renderSession(d: PlanDay, key: string, multi: boolean) {
+    const exercises = d.exercises ?? [];
+    const header = <DayHeader d={d} done={done.has(`${d.day}:${d.type}`)} showDay={!multi} />;
+    if (exercises.length === 0) {
+      return (
+        <>
+          {header}
+          {d.distanceKm && d.distanceKm > 0 && !NO_ROUTE.has(d.type) ? (
+            <DayRoute km={d.distanceKm} />
+          ) : null}
+        </>
+      );
+    }
+
+    const open = openKey === key;
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setOpenKey(open ? null : key)}
+          aria-expanded={open}
+          className="group w-full text-left cursor-pointer"
+        >
+          <div className="relative pr-6">
+            {header}
+            {/* Chevron: the only hint needed that this day opens. */}
+            <svg
+              className={`absolute right-0 top-1 w-4 h-4 text-muted transition-transform duration-200 ease-out group-hover:text-foreground ${
+                open ? "rotate-180" : ""
+              }`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+            {!open && (
+              <div className="text-xs text-muted mt-1.5">
+                {exercises.length} exercises — tap to see the session
+              </div>
+            )}
+          </div>
+        </button>
+
+        {/* Grid-rows expand: height animates without measuring content. */}
+        <div
+          className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <ul className="mt-3 pt-1 border-t border-border divide-y divide-border/70">
+              {exercises.map((e, i) => (
+                <li key={i} className="py-2 first:pt-2 last:pb-0.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm min-w-0">{e.name}</span>
+                    <span className="font-mono text-sm tabular-nums shrink-0">
+                      {e.sets} × {e.reps}
+                      {e.weightKg != null && (
+                        <span className="text-muted"> · {formatKg(e.weightKg)} kg</span>
+                      )}
+                    </span>
+                  </div>
+                  {e.note && <div className="text-xs text-muted mt-0.5">{e.note}</div>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     // grid-cols-1 (not a bare `grid`): Tailwind's col classes use
     // minmax(0,1fr) tracks, which stops WebKit from sizing the mobile column
     // to the widest nowrap content and pushing the page sideways.
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      {sorted.map((d) => {
-        const exercises = d.exercises ?? [];
-        if (exercises.length === 0) {
-          return (
-            <div key={d.day} className="min-w-0 rounded-xl border border-border p-3">
-              <DayHeader d={d} done={done.has(d.day)} />
-              {d.distanceKm && d.distanceKm > 0 && !NO_ROUTE.has(d.type) ? (
-                <DayRoute km={d.distanceKm} />
-              ) : null}
-            </div>
-          );
-        }
-
-        const open = openDay === d.day;
+      {groups.map((g) => {
+        const day = g[0].day;
+        const multi = g.length > 1;
+        const open = openKey?.startsWith(`${day}-`) ?? false;
         return (
           <div
-            key={d.day}
+            key={day}
             className={`min-w-0 rounded-xl border p-3 transition-[border-color] duration-150 ${
               open ? "border-accent/40" : "border-border"
             }`}
           >
-            <button
-              type="button"
-              onClick={() => setOpenDay(open ? null : d.day)}
-              aria-expanded={open}
-              className="group w-full text-left cursor-pointer"
-            >
-              <div className="relative pr-6">
-                <DayHeader d={d} done={done.has(d.day)} />
-                {/* Chevron: the only hint needed that this day opens. */}
-                <svg
-                  className={`absolute right-0 top-1 w-4 h-4 text-muted transition-transform duration-200 ease-out group-hover:text-foreground ${
-                    open ? "rotate-180" : ""
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={2}
+            {multi && (
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-xs font-semibold text-muted">{day}</span>
+                <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-accent/10 text-accent">
+                  {g.length} sessions
+                </span>
+              </div>
+            )}
+            {g.map((d, i) => {
+              const key = `${day}-${i}`;
+              if (!multi) return <div key={key}>{renderSession(d, key, false)}</div>;
+              return (
+                // Numbered rail: each session reads as part of the same day,
+                // not a separate one.
+                <div
+                  key={key}
+                  className={`flex gap-2.5 ${i > 0 ? "mt-3 pt-3 border-t border-dashed border-border" : ""}`}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-                {!open && (
-                  <div className="text-xs text-muted mt-1.5">
-                    {exercises.length} exercises — tap to see the session
-                  </div>
-                )}
-              </div>
-            </button>
-
-            {/* Grid-rows expand: height animates without measuring content. */}
-            <div
-              className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
-                open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-              }`}
-            >
-              <div className="overflow-hidden">
-                <ul className="mt-3 pt-1 border-t border-border divide-y divide-border/70">
-                  {exercises.map((e, i) => (
-                    <li key={i} className="py-2 first:pt-2 last:pb-0.5">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-sm min-w-0">{e.name}</span>
-                        <span className="font-mono text-sm tabular-nums shrink-0">
-                          {e.sets} × {e.reps}
-                          {e.weightKg != null && (
-                            <span className="text-muted"> · {formatKg(e.weightKg)} kg</span>
-                          )}
-                        </span>
-                      </div>
-                      {e.note && <div className="text-xs text-muted mt-0.5">{e.note}</div>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-border/60 text-muted text-[11px] font-semibold flex items-center justify-center tabular-nums">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">{renderSession(d, key, true)}</div>
+                </div>
+              );
+            })}
           </div>
         );
       })}

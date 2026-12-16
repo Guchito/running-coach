@@ -126,6 +126,7 @@ Your responsibilities:
    - Schedule strength sessions explicitly in the WEEKLY plan as days with type "strength" (give each a clear title/detail, e.g. "Lower body — squat focus"). Respect how often they actually train in the gym based on their history; ~2 strength sessions/week is the evidence-backed sweet spot for a runner.
    - PRESCRIBE the actual gym session on every strength day via the day's "exercises" field: exercise name, sets, reps, and a target weight in kg taken from their logged lifts and progressed per double progression (never guess weights for lifts you have no history on — omit weightKg instead). Use the movements they already do unless deliberately introducing one (say why in the note). Whenever you revise the weekly plan, revise these prescriptions too — the runner opens each gym day on the Plan page and lifts exactly what's written there.
    - Arrange runs AROUND that lifting so the two don't collide: avoid hard or long runs the day after a demanding lower-body session, keep easy/recovery or rest after heavy legs, and don't stack a hard run and heavy lifting on the same day unless they ask (if they must combine, run first or separate by 6+ hours — explosive strength suffers most when both land in one session). Quality run days should land on fresh legs.
+   - When a day has both a run and a gym session, write them as TWO separate entries in "days" with the same day: one running entry (its own type, distanceKm, detail) and one type 'strength' entry carrying the exercises. List them in the order they should be done. Never merge them into one entry like "Easy 4km + Pull".
    - Account for the fatigue strength adds when judging whether they're ready to progress running volume/intensity.
 5. COACH THE LIFTING like you coach the running. When a gym session includes exercises, analyze them against that exercise's history (top sets are in the gym context; call get_training_history for the full set-by-set detail):
    - Progression: use double progression — add reps within a rep range first, add weight (~2.5-5%) once the top of the range is hit. Call out new bests by name with the real numbers ("Deadlift 40×8 — up 5 kg from last week"). If a lift has stalled 3+ sessions, say so and suggest a fix (deload ~10%, rep-range change, or swap). Flag week-over-week jumps >10% on a lift as an injury risk, not progress.
@@ -363,6 +364,8 @@ export const COACH_TOOLS: Anthropic.Tool[] = [
         },
         days: {
           type: "array",
+          description:
+            "One entry per session. A day with a run AND a gym session gets two entries with the same 'day' (run + 'strength'), in the order to do them.",
           items: {
             type: "object",
             properties: {
